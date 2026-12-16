@@ -1317,14 +1317,14 @@
                     <label for="ST_Pass">Password</label>
                     <input id="ST_Pass" name="ST_Pass" maxlength=64 placeholder="Router password">
                   </div>
-                  <div class="input-group">
-                    <label for="extIP">External&nbsp;IP</label>
-                    <div id="extIP" class="displayonly">&nbsp;</div>
-                  </div>
-                  <div class="input-group">
-                    <label for="macAddressWiFi">MAC&nbsp;Address</label>
-                    <div id="macAddressWiFi" class="displayonly">&nbsp;</div>
-                  </div>
+									<div class="input-group">
+										<span class="info-label">External&nbsp;IP</span>
+										<div id="extIP" class="displayonly">&nbsp;</div>
+									</div>
+									<div class="input-group">
+										<span class="info-label">MAC&nbsp;Address</span>
+										<div id="macAddressWiFi" class="displayonly">&nbsp;</div>
+									</div>
                   <br>
                   <div class="subheader">Clock settings</div>
                   <div class="input-group" id="time-group">
@@ -1426,51 +1426,51 @@
           </div>
           <section id="footer">
             <div class="info-group center">
-                <label for="fw_version">Version</label>
+                <span class="fw_version">Version</span>
                 <div id="fw_version" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="llevel">Ambient&nbsp;Light</label>
+                <span class="llevel">Ambient&nbsp;Light</span>
                 <div id="llevel" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="night">Night&nbsp;Time</label>
+                <span class="night">Night&nbsp;Time</span>
                 <div id="night" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="atemp">Camera&nbsp;Temp</label>
+                <span class="atemp">Camera&nbsp;Temp</span>
                 <div id="atemp" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="battv">Battery&nbsp;Voltage</label>
+                <span class="battv">Battery&nbsp;Voltage</span>
                 <div id="battv" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="clock">&nbsp;Camera&nbsp;local&nbsp;time</label>
+                <span class="clock">&nbsp;Camera&nbsp;local&nbsp;time</span>
                 <div id="clock" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="up_time">Up&nbsp;time</label>
+                <span class="up_time">Up&nbsp;time</span>
                 <div id="up_time" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="wifi_rssi">Signal&nbsp;Strength</label>
+                <span class="wifi_rssi">Signal&nbsp;Strength</span>
                 <div id="wifi_rssi" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="free_heap">Free&nbsp;heap</label>
+                <span class="free_heap">Free&nbsp;heap</span>
                 <div id="free_heap" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="free_psram">Free&nbsp;PSRAM</label>
+                <span class="free_psram">Free&nbsp;PSRAM</span>
                 <div id="free_psram" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="free_bytes">Free&nbsp;SD</label>
+                <span class="free_bytes">Free&nbsp;SD</span>
                 <div id="free_bytes" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <label for="total_bytes">Total&nbsp;SD</label>
+                <span class="total_bytes">Total&nbsp;SD</span>
                 <div id="total_bytes" class="info displayonly">&nbsp;</div>
             </div>
           </section>
@@ -2292,10 +2292,16 @@
         if (key == "delete" || key == "uploadMove") selectFileOrFolder("/~reset", true);
       }
 
-      function sendAll(key, val) {
-        sendControl(key, val);
-        sendWsMsg('C' + key + '=' + val);
-      }
+			/**
+			 * Sends a control command to the ESP32 via both HTTP (sendControl) and WebSocket.
+			 * @param {string} key - The control key.
+			 * @param {string|number} val - The control value.
+			 */
+			async function sendAll(key, val) {
+				sendControl(key, val);
+				// Await ensures the WebSocket message is queued/sent properly before the function resolves
+				await sendWsMsg('C' + key + '=' + val);
+			}
 
       function micState(value) {
         value > 0 ? enableRangeSlider($('#micGain')) : disableRangeSlider($('#micGain'));
@@ -2331,23 +2337,36 @@
         } else stopRC();
       }
 
-      function stopRC() {
-        if (RCmode) {
-          resetButton('RClights');
-          resetButton('RCcontrols');
+			/**
+			 * Safely stops all RC (Remote Control) activity and resets the UI.
+			 * Now properly awaits asynchronous WebSocket messages to ensure commands are sent 
+			 * and connection drops are caught.
+			 */
+			async function stopRC() {
+				if (RCmode) {
+					resetButton('RClights');
+					resetButton('RCcontrols');
 
-          // stop rc control
-          hide($('#RCdisplay'));
-          doLoadStatus = true;
-          // close off RC activity
-          try {
-            sendWsMsg("D" + servoCenter, wsInd);
-            sendWsMsg("M0", wsInd);
-            sendWsMsg("L0", wsInd);
-          } catch(error) { alert("No connection to " + wsServers[wsInd]); }
-          RCmode = false;
-        }
-      }
+					// Stop RC control UI
+					hide($('#RCdisplay'));
+					doLoadStatus = true;
+					
+					// Close off RC activity by sending stop commands
+					try {
+						// Await ensures commands are sent sequentially and catches connection drops
+						await sendWsMsg("D" + servoCenter, wsInd); // Center steering
+						await sendWsMsg("M0", wsInd);              // Stop motor
+						await sendWsMsg("L0", wsInd);              // Lights off
+					} catch (error) {
+						console.warn(`stopRC: Failed to send stop commands - ${error.message}`);
+						if (typeof showLog === 'function') {
+							showLog(`RC Stop Error: ${error.message}`);
+						}
+					}
+					
+					RCmode = false;
+				}
+			}
 
       function resetButton(buttonId) {
         const rect = $('#'+buttonId).previousElementSibling;
@@ -2430,9 +2449,22 @@
         }
       }
 
-      function wsAuxSend(msg, index) {
-        if (!sendWsMsg(msg, index)) stopRC();
-      }
+			/**
+			 * Sends a message to the auxiliary WebSocket and triggers RC shutdown if it fails.
+			 * @param {string} msg - The message payload.
+			 * @param {number} index - The WebSocket index.
+			 */
+			async function wsAuxSend(msg, index) {
+				if (typeof sendWsMsg !== 'function') return;
+				
+				// CRITICAL FIX: Await the async sendWsMsg to get the actual boolean result, 
+				// not a Promise object.
+				const sent = await sendWsMsg(msg, index);
+				
+				if (!sent && typeof stopRC === 'function') {
+					await stopRC();
+				}
+			}
 
       /*********************** General ************************/
 

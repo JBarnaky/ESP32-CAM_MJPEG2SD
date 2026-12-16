@@ -132,39 +132,94 @@
           applyMessageData(messageEvent.data);
         }
 
-        const waitForOpenWs = (socket) => {
-          return new Promise((resolve, reject) => {
-            const maxNumberOfAttempts = 10;
-            const intervalTime = 100; // ms
-            let currentAttempt = 0;
-            const interval = setInterval(() => {
-              if (currentAttempt > maxNumberOfAttempts - 1) {
-                clearInterval(interval);
-                reject(new Error('Maximum number of WS attempts exceeded'));
-              } else if (socket.readyState === WebSocket.OPEN) {
-                clearInterval(interval);
-                resolve();
-              }
-              currentAttempt++;
-            }, intervalTime);
-          });
-        };
-        
-       function sendWsMsg(msg, index = 0) {
-          if (!doInitWebSocket) return false;
-          if (wsSkt[index] == null) initWebSocket(index);
-          if (wsSkt[index] == null) return false;
-          if (wsSkt[index].readyState !== WebSocket.OPEN) {
-            try {
-              waitForOpenWs(wsSkt[index]);
-              wsSkt[index].send(msg);
-            } catch (error) {
-              showLog("Websocket " + index + " - " + error.message);
-              return false;
-            }
-          } else wsSkt[index].send(msg);
-          return true;
-        }
+				/**
+				 * Event-driven wait for WebSocket to open. 
+				 * Replaces inefficient setInterval polling.
+				 * @param {WebSocket} socket - The WebSocket instance.
+				 * @param {number} timeoutMs - Max time to wait (increased to 3000ms for ESP32 latency).
+				 * @returns {Promise<void>}
+				 */
+				const waitForOpenWs = (socket, timeoutMs = 3000) => {
+					return new Promise((resolve, reject) => {
+						// 1. Immediate resolution/rejection based on current state
+						if (socket.readyState === WebSocket.OPEN) return resolve();
+						if (socket.readyState === WebSocket.CLOSING || socket.readyState === WebSocket.CLOSED) {
+							return reject(new Error('WebSocket is already closed'));
+						}
+
+						// 2. Define event handlers
+						const onOpen = () => { cleanup(); resolve(); };
+						const onClose = () => { cleanup(); reject(new Error('WebSocket closed during connection')); };
+						const onError = () => { cleanup(); reject(new Error('WebSocket connection failed')); };
+
+						// 3. Cleanup function to prevent memory leaks
+						const cleanup = () => {
+							clearTimeout(timeoutId);
+							socket.removeEventListener('open', onOpen);
+							socket.removeEventListener('close', onClose);
+							socket.removeEventListener('error', onError);
+						};
+
+						// 4. Attach listeners
+						socket.addEventListener('open', onOpen);
+						socket.addEventListener('close', onClose);
+						socket.addEventListener('error', onError);
+
+						// 5. Fallback timeout (3 seconds is much safer for ESP32 under load)
+						const timeoutId = setTimeout(() => {
+							cleanup();
+							reject(new Error(`WebSocket open timeout after ${timeoutMs}ms`));
+						}, timeoutMs);
+					});
+				};
+
+				/**
+				 * Sends a message over the specified WebSocket, waiting for it to open if necessary.
+				 * GUARANTEES no unhandled promise rejections by always resolving to true or false.
+				 * @param {string} msg - The message payload.
+				 * @param {number} index - The WebSocket index (default: 0).
+				 * @returns {Promise<boolean>} True if sent, false otherwise.
+				 */
+				async function sendWsMsg(msg, index = 0) {
+					try {
+						if (!doInitWebSocket) return false;
+
+						// Initialize if missing
+						if (!wsSkt[index]) {
+							initWebSocket(index);
+						}
+
+						const socket = wsSkt[index];
+						if (!socket) {
+							console.warn(`sendWsMsg: WebSocket at index ${index} does not exist.`);
+							return false;
+						}
+
+						// Wait for open state if currently connecting (allows up to 3 seconds for ESP32)
+						if (socket.readyState !== WebSocket.OPEN) {
+							await waitForOpenWs(socket, 3000);
+						}
+
+						// Final safety check: state could have changed after the await
+						if (socket.readyState === WebSocket.OPEN) {
+							socket.send(msg);
+							return true;
+						}
+						
+						return false;
+					} catch (error) {
+						// CRITICAL: Catch ALL errors to prevent "Uncaught (in promise)" in the console.
+						// This ensures legacy code calling this without 'await' won't crash the UI.
+						console.warn(`sendWsMsg failed: ${error.message}`);
+						
+						if (typeof showLog === 'function') {
+							showLog(`WS ${index} Error: ${error.message}`);
+						}
+						
+						// Always return false on failure so the Promise resolves cleanly
+						return false; 
+					}
+				}
 
         // periodically check that ws connection is still up
         function heartbeat() {
