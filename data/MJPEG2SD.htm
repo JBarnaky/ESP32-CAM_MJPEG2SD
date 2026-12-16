@@ -4,7 +4,7 @@
   s60sc 2022, 2023, 2025
   with ideas from @marekful
 -->
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -52,7 +52,7 @@
       html body {height: 100%;}
 
       body {
-        font-family: Helvetica  !important;
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         background: var(--pageBackground);
         color: var(--pageText);
         font-size: var(--bodySize);
@@ -135,7 +135,7 @@
       }
 
       .grid-cols4 {
-        grid-template-columns: calc(var(--buttonSize) * 10) calc(var(--buttonSize) * 10) calc(var(--buttonSize) * 10) calc(var(--buttonSize) * 10)
+        grid-template-columns: calc(var(--buttonSize) * 10) calc(var(--buttonSize) * 10) calc(var(--buttonSize) * 10) calc(var(--buttonSize) * 10);
       }
 
       .grid-cols3, .grid-cols4 {
@@ -202,7 +202,7 @@
         background: var(--buttonReady);
         border-radius: var(--buttonQuart);
         font-size: var(--buttonSize);
-        outline: 0
+        outline: 0;
       }
 
       button:active {
@@ -216,7 +216,7 @@
 
       button:disabled {
         cursor: default;
-        background: var(--itemInactive)
+        background: var(--itemInactive);
       }
 
       .input-group {
@@ -238,7 +238,7 @@
       }
 
       .input-group input,.input-group select {
-        flex-grow: 1
+        flex-grow: 1;
       }
 
       input {
@@ -247,7 +247,7 @@
       }
 
       input, #appLog {
-        font: var(--inputSize) 'Courier New';
+        font: var(--inputSize) 'Courier New', monospace;
         font-weight:bold;
         color: var(--inputText);
         background: var(--inputBackground);
@@ -517,12 +517,12 @@
       .quick-nav {
         width: var(--buttonDbl);
         height: var(--buttonDbl);
-        margin: var(--buttonHalf) var(--buttonHalf); var(--buttonHalf) var(--buttonHalf);
+        margin: var(--buttonHalf);
         border: 1px solid var(--itemBorder);
         border-radius: var(--buttonQuart);
         cursor: pointer;
         font-size: calc(var(--buttonSize) * 1.5);
-        padding: var(--buttonQuart) var(--buttonQuart) var(--buttonQuart) var(--buttonQuart);
+        padding: var(--buttonQuart);
         background: var(--buttonReady);
       }
 
@@ -606,9 +606,10 @@
       .info{
         margin-top: 2px;
       }
-      .info-group label {
-        color: var(--itemInactive);
-      }
+			.info-group label, 
+			.info-group .info-label {
+				color: var(--itemInactive);
+			}
 
       .menu-action {
         display: none;
@@ -627,7 +628,7 @@
       .sep {
         border: 1px solid var(--itemBorder);
         height: var(--buttonDbl);
-        margin: var(--buttonQuart) var(--buttonQuart) 0 var(--buttonQuart);
+        margin: var(--buttonQuart);
       }
       .vsep {
         border: 1px solid var(--itemBorder);
@@ -700,7 +701,7 @@
         border-radius: var(--buttonQuart) 0 0 var(--buttonQuart);
         border: 1px solid var(--itemBorder);
       }
-      .menu-pinnded.menu-closed {
+      .menu-pinned.menu-closed {
         border-radius: var(--buttonQuart);
         border: 1px solid var(--itemBorder);
       }
@@ -750,7 +751,7 @@
       #content {
         display: flex;
         flex-wrap: wrap;
-        align-items: stretch
+        align-items: stretch;
       }
 
       #sidebar{
@@ -763,7 +764,7 @@
         #content {
           display:flex;
           flex-wrap: nowrap;
-          align-items: stretch
+          align-items: stretch;
         }
         #sidebar {
           width: auto;
@@ -798,7 +799,7 @@
         line-height: var(--buttonSize);
         cursor: pointer;
         text-decoration: none;
-        z-Index: 1;
+        z-index: 1;
       }
 
       .RCcontrolFmt {
@@ -814,7 +815,7 @@
         text-decoration: none;
         dominant-baseline: middle;
         text-anchor: middle;
-        z-Index: 1;
+        z-index: 1;
       }
 
       .RCbuttonFmt {
@@ -904,10 +905,10 @@
   <body>
     <div class="tab">
       <ul class="navtop">
-        <button class="tablinks camTab active" name="mainPage">Camera</button>
-        <button class="tablinks" name="ShowLog">Show Log</button>
-        <button class="tablinks" name="EditConfig">Edit Config</button>
-        <button class="tablinks" name="DeviceHub" style="display: none;">Camera Hub</button>
+        <li><button class="tablinks camTab active" name="mainPage">Camera</button></li>
+        <li><button class="tablinks" name="ShowLog">Show Log</button></li>
+        <li><button class="tablinks" name="EditConfig">Edit Config</button></li>
+        <li><button class="tablinks" name="DeviceHub" style="display: none;">Camera Hub</button></li>
         <button class="tablinks" onclick="window.location.href='/web?OTA.htm'">OTA Upload</button>
       </ul>
       <section id="main">
@@ -947,7 +948,7 @@
               </nav>
               <div id="menu-top" class="menu-pinned">
                 <nav class="menu panel" id="camera-control">
-                  <input type="checkbox" id="control-cb" class="menu-action local" checked="checked">
+                  <input type="checkbox" id="control-cb" class="menu-action local" checked>
                   <div class="pin-menu" title="Pin / unpin menu">📌</div>
                   <label for="control-cb" class="nav-toggle">📷&nbsp;&nbsp;Camera Control&nbsp;&nbsp;</label>
                   <div class='addButtons'></div>
@@ -969,7 +970,7 @@
                         <option class="AllOV PY260 hidden" value="13">HD(1280x720)</option>
                         <option class="AllOV hidden" value="12">XGA(1024x768)</option>
                         <option class="AllOV hidden" value="11">SVGA(800x600)</option>
-                        <option class="AllOV PY260 hidden" value="10" selected="selected">VGA(640x480)</option>
+                        <option class="AllOV PY260 hidden" value="10" selected>VGA(640x480)</option>
                         <option class="AllOV hidden" value="9">HVGA(480x320)</option>
                         <option class="AllOV hidden" value="8">CIF(400x296)</option>
                         <option class="PY260 hidden" value="7">320x320</option>
@@ -1051,7 +1052,7 @@
                   <div class="input-group" id="special_effect-group">
                     <label for="special_effect">Special Effect</label>
                     <select id="special_effect" class="selectField">
-                      <option value="0" selected="selected">No Effect</option>
+                      <option value="0" selected>No Effect</option>
                       <option value="1">Negative</option>
                       <option value="2">Grayscale</option>
                       <option value="3">Red Tint</option>
@@ -1063,7 +1064,7 @@
                   <div class="input-group" id="wb_mode-group">
                     <label for="wb_mode">AWB Mode</label>
                     <select id="wb_mode" class="selectField">
-                      <option value="0" selected="selected">Auto</option>
+                      <option value="0" selected>Auto</option>
                       <option value="1">Sunny</option>
                       <option value="2">Cloudy</option>
                       <option value="3">Office</option>
@@ -1071,13 +1072,13 @@
                     </select>
                   </div>
                   <div class="input-group" id="aec_value-group">
-                    <label for="aec_value"id="aec_value_lab">Manual Exposure</label>
+                    <label for="aec_value" id="aec_value_lab">Manual Exposure</label>
                     <input type="range" id="aec_value" min="0" max="1200" value="204">
                   </div>
                   <div class="input-group" id="aec2-group">
                     <label for="aec2" id="aec2_lab">AEC DSP</label>
                     <div class="switch">
-                      <input id="aec2" type="checkbox" checked="checked">
+                      <input id="aec2" type="checkbox" checked>
                       <label class="slider" for="aec2"></label>
                     </div>
                   </div>
@@ -1090,14 +1091,14 @@
                   <div class="input-group" id="hmirror-group">
                     <label for="hmirror">H-Mirror</label>
                     <div class="switch">
-                      <input id="hmirror" type="checkbox" checked="checked">
+                      <input id="hmirror" type="checkbox" checked>
                       <label class="slider" for="hmirror"></label>
                     </div>
                   </div>
                   <div class="input-group" id="vflip-group">
                     <label for="vflip">V-Flip</label>
                     <div class="switch">
-                      <input id="vflip" type="checkbox" checked="checked">
+                      <input id="vflip" type="checkbox" checked>
                       <label class="slider" for="vflip"></label>
                     </div>
                   </div>
@@ -1105,21 +1106,21 @@
                     <div class="input-group" id="awb-group">
                         <label for="awb">AWB Enable</label>
                         <div class="switch">
-                            <input id="awb" type="checkbox" checked="checked">
+                            <input id="awb" type="checkbox" checked>
                             <label class="slider" for="awb"></label>
                         </div>
                     </div>
                     <div class="input-group" id="awb_gain-group">
                       <label for="awb_gain" id="awbg_lab">AWB Gain</label>
                       <div class="switch">
-                        <input id="awb_gain" type="checkbox" checked="checked">
+                        <input id="awb_gain" type="checkbox" checked>
                         <label class="slider" for="awb_gain"></label>
                       </div>
                     </div>
                     <div class="input-group" id="aec-group">
                       <label for="aec">AEC Enable</label>
                       <div class="switch">
-                        <input id="aec" type="checkbox" checked="checked">
+                        <input id="aec" type="checkbox" checked>
                         <label class="slider" for="aec"></label>
                       </div>
                     </div>
@@ -1130,14 +1131,14 @@
                     <div class="input-group" id="dcw-group">
                       <label for="dcw" id="dcw_lab">DCW (Downsize)</label>
                       <div class="switch">
-                        <input id="dcw" type="checkbox" checked="checked">
+                        <input id="dcw" type="checkbox" checked>
                         <label class="slider" for="dcw"></label>
                       </div>
                     </div>
                     <div class="input-group" id="agc-group">
                       <label for="agc">AGC Enable</label>
                       <div class="switch">
-                        <input id="agc" type="checkbox" checked="checked">
+                        <input id="agc" type="checkbox" checked>
                         <label class="slider" for="agc"></label>
                       </div>
                     </div>
@@ -1150,7 +1151,7 @@
                     <div class="input-group" id="lenc-group">
                       <label for="lenc">Lens Correction</label>
                       <div class="switch">
-                        <input id="lenc" type="checkbox" checked="checked">
+                        <input id="lenc" type="checkbox" checked>
                         <label class="slider" for="lenc"></label>
                       </div>
                     </div>
@@ -1164,21 +1165,21 @@
                     <div class="input-group" id="bpc-group">
                       <label for="bpc">BPC</label>
                       <div class="switch">
-                        <input id="bpc" type="checkbox" checked="checked">
+                        <input id="bpc" type="checkbox" checked>
                         <label class="slider" for="bpc"></label>
                       </div>
                     </div>
                     <div class="input-group" id="wpc-group">
                       <label for="wpc">WPC</label>
                       <div class="switch">
-                        <input id="wpc" type="checkbox" checked="checked">
+                        <input id="wpc" type="checkbox" checked>
                         <label class="slider" for="wpc"></label>
                       </div>
                     </div>
                     <div class="input-group" id="raw_gma-group">
                       <label for="raw_gma">GMA Enable</label>
                       <div class="switch">
-                        <input id="raw_gma" type="checkbox" checked="checked">
+                        <input id="raw_gma" type="checkbox" checked>
                         <label class="slider" for="raw_gma"></label>
                       </div>
                     </div>
@@ -1249,14 +1250,14 @@
                   <div class="input-group" id="sfiles-group" style="display: grid;">
                     <label for="sfile">Select folder / file</label>
                     <select title="Select sd card file or folder" id="sfile" size="12">
-                      <option value="/~reset" selected="selected">-- Select --</option>
+                      <option value="/~reset" selected>-- Select --</option>
                       <option value="/">Get Folders</option>
                       <option value="/~current">List current (today)</option>
                       <option value="/~previous">List previous (yesterday)</option>
                     </select>
                   </div>
                   <div>
-                    <progress id="progressBar" value='0' max='100' class="info"></progress>%
+                    <progress id="progressBar" value="0" max="100" class="info"></progress>%
                   </div>
                   <br>
                   <section id="buttons">
@@ -1307,15 +1308,15 @@
                   </div>
                   <div class="input-group" id="wifi-group">
                     <label for="hostName">Host Name</label>
-                    <input id="hostName" name="hostName" maxlength=32 placeholder="Host name">
+                    <input id="hostName" name="hostName" maxlength="32" placeholder="Host name">
                   </div>
                   <div class="input-group wifi-only" id="wifi-group">
                     <label for="ST_SSID">SSID</label>
-                    <input id="ST_SSID" name="ST_SSID" maxlength=32 placeholder="Router SSID">
+                    <input id="ST_SSID" name="ST_SSID" maxlength="32" placeholder="Router SSID">
                   </div>
                   <div class="input-group wifi-only" id="wifi-group">
                     <label for="ST_Pass">Password</label>
-                    <input id="ST_Pass" name="ST_Pass" maxlength=64 placeholder="Router password">
+                    <input id="ST_Pass" name="ST_Pass" maxlength="64" placeholder="Router password">
                   </div>
 									<div class="input-group">
 										<span class="info-label">External&nbsp;IP</span>
@@ -1329,7 +1330,7 @@
                   <div class="subheader">Clock settings</div>
                   <div class="input-group" id="time-group">
                     <label for="timezone">Time Zone</label>
-                    <input id="timezone" name="timezone" maxlength=64 placeholder="Time zone string">
+                    <input id="timezone" name="timezone" maxlength="64" placeholder="Time zone string">
                   </div>
                   <div class="input-group" id="time-group">
                     <label for="regionSel">Select Region</label>
@@ -1347,23 +1348,23 @@
                   <div class="subheader">FTP / HTTPS settings</div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsServer">File Server</label>
-                    <input id="fsServer" name="fsServer" maxlength=32 placeholder="File server name">
+                    <input id="fsServer" name="fsServer" maxlength="32" placeholder="File server name">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsPort">FS port</label>
-                    <input id="fsPort" name="fsPport" maxlength=6 placeholder="File server port">
+                    <input id="fsPort" name="fsPport" maxlength="6" placeholder="File server port">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="ftpUser">FTP user name</label>
-                    <input id="ftpUser" name="ftpUser" maxlength=32 placeholder="FTP user name">
+                    <input id="ftpUser" name="ftpUser" maxlength="32" placeholder="FTP user name">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="FS_Pass">FS password</label>
-                    <input id="FS_Pass" name="FS_Pass" maxlength=32 placeholder="File server password">
+                    <input id="FS_Pass" name="FS_Pass" maxlength="32" placeholder="File server password">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsWd">FS root dir</label>
-                    <input id="fsWd" name="fsWd" maxlength=64 placeholder="Working directory path">
+                    <input id="fsWd" name="fsWd" maxlength="64" placeholder="Working directory path">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsUse">Upload method:</label>FTP&nbsp;
@@ -1376,33 +1377,33 @@
                   <div class="subheader">SMTP settings</div>
                   <div class="input-group" id="smtp-group">
                     <label for="smtp_server">SMTP server</label>
-                    <input id="smtp_server" name="smtp_server" maxlength=32 placeholder="smtp server name">
+                    <input id="smtp_server" name="smtp_server" maxlength="32" placeholder="smtp server name">
                   </div>
                   <div class="input-group" id="smtp-group">
                     <label for="smtp_port">SMTP port</label>
-                    <input id="smtp_port" name="smtp_port" maxlength=6 placeholder="smtp port">
+                    <input id="smtp_port" name="smtp_port" maxlength="6" placeholder="smtp port">
                   </div>
                   <div class="input-group" id="smtp-group">
                     <label for="smtp_login">SMTP login</label>
-                    <input id="smtp_login" name="smtp_login" maxlength=32 placeholder="smtp login email">
+                    <input id="smtp_login" name="smtp_login" maxlength="32" placeholder="smtp login email">
                   </div>
                   <div class="input-group" id="smtp-group">
                     <label for="SMTP_Pass">SMTP password</label>
-                    <input id="SMTP_Pass" name="SMTP_Pass" maxlength=32 placeholder="smtp password">
+                    <input id="SMTP_Pass" name="SMTP_Pass" maxlength="32" placeholder="smtp password">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="smtp_email">SMTP email</label>
-                    <input id="smtp_email" name="smtp_email" maxlength=64 placeholder="smtp email to">
+                    <input id="smtp_email" name="smtp_email" maxlength="64" placeholder="smtp email to">
                   </div>
                   <br>
                   <div class="subheader">Authentication settings</div>
                   <div class="input-group" id="auth-group">
                       <label for="Auth_Name">Web login</label>
-                      <input id="Auth_Name" name="Auth_Name" maxlength=32 placeholder="Authentication user name">
+                      <input id="Auth_Name" name="Auth_Name" maxlength="32" placeholder="Authentication user name">
                   </div>
                   <div class="input-group" id="auth-group">
                       <label for="Auth_Pass">Web password</label>
-                      <input id="Auth_Pass" name="Auth_Pass" maxlength=32 placeholder="Authentication password">
+                      <input id="Auth_Pass" name="Auth_Pass" maxlength="32" placeholder="Authentication password">
                   </div>
                   <div class="input-group" id="auth-group">
                     <label for="useHttps">Use HTTPS</label>
@@ -1426,51 +1427,51 @@
           </div>
           <section id="footer">
             <div class="info-group center">
-                <span class="fw_version">Version</span>
+                <span class="info-label">Version</span>
                 <div id="fw_version" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="llevel">Ambient&nbsp;Light</span>
+                <span class="info-label">Ambient&nbsp;Light</span>
                 <div id="llevel" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="night">Night&nbsp;Time</span>
+                <span class="info-label">Night&nbsp;Time</span>
                 <div id="night" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="atemp">Camera&nbsp;Temp</span>
+                <span class="info-label">Camera&nbsp;Temp</span>
                 <div id="atemp" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="battv">Battery&nbsp;Voltage</span>
+                <span class="info-label">Battery&nbsp;Voltage</span>
                 <div id="battv" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="clock">&nbsp;Camera&nbsp;local&nbsp;time</span>
+                <span class="info-label">&nbsp;Camera&nbsp;local&nbsp;time</span>
                 <div id="clock" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="up_time">Up&nbsp;time</span>
+                <span class="info-label">Up&nbsp;time</span>
                 <div id="up_time" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="wifi_rssi">Signal&nbsp;Strength</span>
+                <span class="info-label">Signal&nbsp;Strength</span>
                 <div id="wifi_rssi" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="free_heap">Free&nbsp;heap</span>
+                <span class="info-label">Free&nbsp;heap</span>
                 <div id="free_heap" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="free_psram">Free&nbsp;PSRAM</span>
+                <span class="info-label">Free&nbsp;PSRAM</span>
                 <div id="free_psram" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="free_bytes">Free&nbsp;SD</span>
+                <span class="info-label">Free&nbsp;SD</span>
                 <div id="free_bytes" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="total_bytes">Total&nbsp;SD</span>
+                <span class="info-label">Total&nbsp;SD</span>
                 <div id="total_bytes" class="info displayonly">&nbsp;</div>
             </div>
           </section>
@@ -1500,15 +1501,15 @@
                 </svg>
               </div>
               <div class="RCcontrolFmt RCsteerFmt">
-                <input title="Control RC steering" type="range" id="steerDirection" class="RCcontrol immed bigThumb ignore" value=0>
+                <input title="Control RC steering" type="range" id="steerDirection" class="RCcontrol immed bigThumb ignore" value="0">
                 <div name="rangeVal" style="top: 2px" class="rvThumb">0</div>
               </div>
               <div class="RCcontrolFmt RCmotorFmt">
-                <input title="Control RC speed" type="range" id="motorSpeed" class="RCcontrol immed bigThumb ignore" value=0>
+                <input title="Control RC speed" type="range" id="motorSpeed" class="RCcontrol immed bigThumb ignore" value="0">
                 <div name="rangeVal" class="rvThumb">0</div>
               </div>
             </div>
-            <img id="stream" src="" crossorigin>
+            <img id="stream" src="" crossorigin="anonymous">
           </div>
         </figure>
       </div>
@@ -1705,7 +1706,7 @@
     </div>
 
     <script>
-      'use strict'
+      'use strict';
 
       let refreshInterval = 5000;
       let heartbeatInterval = 5000;
@@ -2175,7 +2176,7 @@
           else if (selectedSize == 'fullAspect') {
             if (viewContainer.requestFullscreen) viewContainer.requestFullscreen();
             else viewContainer.webkitRequestFullscreen();
-            const r = calculateAspectRatioFit(imgSize.width, imgSize.height, window.screen.availWidth, window.screen.availHeight)
+            const r = calculateAspectRatioFit(imgSize.width, imgSize.height, window.screen.availWidth, window.screen.availHeight);
             viewContainer.style.cssText = 'width:'+r.width+'px; height:'+r.height+'px';
             view.style.cssText = "width: 100%; height:auto";
           }
@@ -2235,7 +2236,7 @@
           pathDir = filePath.substring(0, filePath.lastIndexOf("/"));
         }
         if (pathDir == "") $$('#sfile option:not(:first-child)').forEach(el => { el.remove()});
-        if (filePath.substr(-4) === '.avi' && !isActive(playbackButton)) enable(playbackButton);
+        if (filePath.slice(-4) === '.avi' && !isActive(playbackButton)) enable(playbackButton);
         if (fromUser) getFiles(filePath);
         return false;
       }
@@ -2305,7 +2306,7 @@
 
       function micState(value) {
         value > 0 ? enableRangeSlider($('#micGain')) : disableRangeSlider($('#micGain'));
-        value > 0 ? enable($('#spkrRem')) : disable($('#spkrRem'))
+        value > 0 ? enable($('#spkrRem')) : disable($('#spkrRem'));
       }
 
       function spkrState(value) {
@@ -2330,7 +2331,7 @@
       async function showRCcontrols(showControls) {
         if (showControls) {
           // start rc control
-          show($('#RCdisplay'))
+          show($('#RCdisplay'));
           RCmode = true;
           await sleep(50); // allow websocket to start
           doLoadStatus = false;
@@ -2391,9 +2392,9 @@
         // RC control
         let checkedRC = false;
 
-          let doSend = false;
-          let val = parseInt(value);
-          if (key == "steerDirection" || key == "motorSpeed") {
+        let doSend = false;
+        let val = parseInt(value);
+        if (key == "steerDirection" || key == "motorSpeed") {
           if (readyToSend()) doSend = true;
           checkedRC = true;
           if (autoControl && !isImmed) {
@@ -2472,7 +2473,7 @@
         // setup websocket used for auxiliary board if required
         if (AuxIP.length > 0) {
           wsInd = 1;
-          if (wsSkt[wsInd] == null) {
+          if (typeof wsSkt !== 'undefined' && wsSkt[wsInd] == null) {
             wsServers[wsInd] = (isSecure ? "wss" : "ws") + "://" + AuxIP + ":" + webPort + "/ws";
             initWebSocket(wsInd);
           }
@@ -2488,7 +2489,7 @@
         deactivateButton(micRemBtn);
         deactivateButton(spkrRemBtn);
         if (isClosed) {
-          pageVisible = false;
+          if (typeof pageVisible !== 'undefined') pageVisible = false;
           if (!micRemBtn.classList.contains('disabled')) sendControl("micRem", '0');
           if (!spkrRemBtn.classList.contains('disabled')) sendControl("spkrRem", '0');
           stopAll("closedTab");
@@ -2520,78 +2521,78 @@
         closedTab(false);
       }
 
-    async function fetchTimeZones() {
-      const timezoneSelected = document.getElementById('timezone');
-      const regionDropdown = document.getElementById('regionSel');
-      const timezoneDropdown = document.getElementById('timezoneSel');
+			async function fetchTimeZones() {
+				const timezoneSelected = document.getElementById('timezone');
+				const regionDropdown = document.getElementById('regionSel');
+				const timezoneDropdown = document.getElementById('timezoneSel');
 
-      try {
-        const response = await fetch('https://raw.githubusercontent.com/nayarsystems/posix_tz_db/refs/heads/master/zones.json');
-        if (!response.ok) {
-          throw new Error('Network response was not ok to fetch Timezone data');
-        }
-        const data = await response.json();
+				try {
+					const response = await fetch('https://raw.githubusercontent.com/nayarsystems/posix_tz_db/refs/heads/master/zones.json');
+					if (!response.ok) {
+						throw new Error('Network response was not ok to fetch Timezone data');
+					}
+					const data = await response.json();
 
-        // List of "Etc" time zones to exclude
-        const excludeEtcTimeZones = new Set([
-          "Etc/GMT", "Etc/GMT+0", "Etc/GMT0", "Etc/Greenwich", "Etc/UTC", "Etc/UCT", "Etc/Universal", "Etc/Zulu"
-        ]);
+					// List of "Etc" time zones to exclude
+					const excludeEtcTimeZones = new Set([
+						"Etc/GMT", "Etc/GMT+0", "Etc/GMT0", "Etc/Greenwich", "Etc/UTC", "Etc/UCT", "Etc/Universal", "Etc/Zulu"
+					]);
 
-        // Group time zones by region and filter out specific "Etc" duplicates
-        const timeZonesByRegion = {};
+					// Group time zones by region and filter out specific "Etc" duplicates
+					const timeZonesByRegion = {};
 
-        for (const [key, value] of Object.entries(data)) {
-          const region = key.split('/')[0];
-          if (region === "Etc" && excludeEtcTimeZones.has(key)) continue; // Skip specific "Etc" duplicates
+					for (const [key, value] of Object.entries(data)) {
+						const region = key.split('/')[0];
+						if (region === "Etc" && excludeEtcTimeZones.has(key)) continue; // Skip specific "Etc" duplicates
 
-          // Rename "Etc" region to "GMT"
-          const regionName = region === "Etc" ? "GMT" : region;
-          if (!timeZonesByRegion[regionName]) {
-            timeZonesByRegion[regionName] = [];
-          }
-          timeZonesByRegion[regionName].push({ name: key, posix: value });
-        }
+						// Rename "Etc" region to "GMT"
+						const regionName = region === "Etc" ? "GMT" : region;
+						if (!timeZonesByRegion[regionName]) {
+							timeZonesByRegion[regionName] = [];
+						}
+						timeZonesByRegion[regionName].push({ name: key, posix: value });
+					}
 
-        // Populate the region dropdown and sort "GMT" to the bottom
-        const regions = Object.keys(timeZonesByRegion).sort((a, b) => {
-          if (a === "GMT") return 1;
-          if (b === "GMT") return -1;
-          return a.localeCompare(b);
-        });
+					// Populate the region dropdown and sort "GMT" to the bottom
+					const regions = Object.keys(timeZonesByRegion).sort((a, b) => {
+						if (a === "GMT") return 1;
+						if (b === "GMT") return -1;
+						return a.localeCompare(b);
+					});
 
-        regionDropdown.innerHTML = '<option value="" selected> -- Select --</option>'; // Reset the dropdown
-        regions.forEach(region => {
-          const option = document.createElement('option');
-          option.value = region;
-          option.textContent = region;
-          regionDropdown.appendChild(option);
-        });
+					regionDropdown.innerHTML = '<option value="" selected> -- Select --</option>'; // Reset the dropdown
+					regions.forEach(region => {
+						const option = document.createElement('option');
+						option.value = region;
+						option.textContent = region;
+						regionDropdown.appendChild(option);
+					});
 
-        // Reset the timezone dropdown to "-- Select --"
-        timezoneDropdown.innerHTML = '<option value="" selected> -- Select --</option>';
+					// Reset the timezone dropdown to "-- Select --"
+					timezoneDropdown.innerHTML = '<option value="" selected> -- Select --</option>';
 
-        // Update the time zone dropdown based on region selection
-        regionDropdown.addEventListener('change', function() {
-          const selectedRegion = this.value;
-          timezoneDropdown.innerHTML = '<option value="" selected>Loading...</option>'; // Reset the dropdown
+					// Update the time zone dropdown based on region selection
+					regionDropdown.addEventListener('change', function() {
+						const selectedRegion = this.value;
+						timezoneDropdown.innerHTML = '<option value="" selected>Loading...</option>'; // Reset the dropdown
 
-          if (timeZonesByRegion[selectedRegion]) {
-            timezoneDropdown.innerHTML = '<option value="" selected> -- Select --</option>'; // Reset the dropdown
-            timeZonesByRegion[selectedRegion].forEach(zone => {
-              const option = document.createElement('option');
-              option.value = zone.posix;
-              option.textContent = zone.name.split('/').slice(1).join('/'); // Remove region from label
-              timezoneDropdown.appendChild(option);
-            });
-          }
-        });
+						if (timeZonesByRegion[selectedRegion]) {
+							timezoneDropdown.innerHTML = '<option value="" selected> -- Select --</option>'; // Reset the dropdown
+							timeZonesByRegion[selectedRegion].forEach(zone => {
+								const option = document.createElement('option');
+								option.value = zone.posix;
+								option.textContent = zone.name.split('/').slice(1).join('/'); // Remove region from label
+								timezoneDropdown.appendChild(option);
+							});
+						}
+					});
 
-        // Log the timeZonesByRegion for debugging
-        //console.log('Time Zones by Region:', timeZonesByRegion);
-      } catch (error) {
-        console.error('Failed to fetch time zones:', error);
-      }
-    }
+					// Log the timeZonesByRegion for debugging
+					//console.log('Time Zones by Region:', timeZonesByRegion);
+				} catch (error) {
+					console.error('Failed to fetch time zones:', error);
+				}
+			}
 
 /***************************************************************************/
 
@@ -2609,7 +2610,7 @@
       document.body.appendChild(scriptElement);
 
       window.addEventListener('load', function() {
-        initialise();
+        if (typeof initialise === 'function') initialise();
         appInit();
       });
 
