@@ -200,7 +200,9 @@ static esp_err_t indexHandler(httpd_req_t* req) {
     LOG_WRN("Path traversal attempt detected in index: %s", inFileName);
     httpd_resp_send_404(req);
     return ESP_FAIL;
-  }  // first check if a startup failure needs to be reported
+  }
+  
+  // First check if a startup failure needs to be reported
   if (startupFailure[0]) {
     httpd_resp_set_type(req, "text/html");
     httpd_resp_sendstr_chunk(req, failPageS_html);
@@ -209,15 +211,61 @@ static esp_err_t indexHandler(httpd_req_t* req) {
     httpd_resp_sendstr_chunk(req, NULL);
     return ESP_OK;
   }
+  
   // Show wifi wizard if not setup, using access point mode
   if (!STORAGE.exists(INDEX_PAGE_PATH) && (!netIsConnected() || !ST_SSID[0])) {
     // Open a basic wifi setup page
     httpd_resp_set_type(req, "text/html");
     return httpd_resp_sendstr(req, setupPage_html);
-  } else if (!checkAuth(req)) return ESP_OK; // check if authentication required & passed
+  } else if (!checkAuth(req)) {
+    return ESP_OK; // check if authentication required & passed
+  }
+  
 #if USE_EMBEDDED
   if (appSpecificPageHandler(req, INDEX_PAGE_PATH) == ESP_OK) return ESP_OK; // built-in page
 #endif
+
+  // Check Accept-Encoding header for Brotli and Gzip support
+  char acceptEncoding[64] = {0};
+  bool supportsBr = false;
+  bool supportsGzip = false;
+  
+  if (httpd_req_get_hdr_value_str(req, "Accept-Encoding", acceptEncoding, sizeof(acceptEncoding)) == ESP_OK) {
+    if (strstr(acceptEncoding, "br") != NULL) {
+      supportsBr = true;
+    }
+    if (strstr(acceptEncoding, "gzip") != NULL) {
+      supportsGzip = true;
+    }
+  }
+
+  // Inform caches that the response varies based on Accept-Encoding
+  httpd_resp_set_hdr(req, "Vary", "Accept-Encoding");
+  httpd_resp_set_type(req, "text/html");
+
+  // 1. Try Brotli first
+  if (supportsBr) {
+    char brFileName[IN_FILE_NAME_LEN];
+    snprintf(brFileName, sizeof(brFileName), "%s.br", inFileName);
+    if (STORAGE.exists(brFileName)) {
+      strcpy(inFileName, brFileName);
+      httpd_resp_set_hdr(req, "Content-Encoding", "br");
+      return fileHandler(req);
+    }
+  }
+
+  // 2. Fallback to Gzip
+  if (supportsGzip) {
+    char gzFileName[IN_FILE_NAME_LEN];
+    snprintf(gzFileName, sizeof(gzFileName), "%s.gz", inFileName);
+    if (STORAGE.exists(gzFileName)) {
+      strcpy(inFileName, gzFileName);
+      httpd_resp_set_hdr(req, "Content-Encoding", "gzip");
+      return fileHandler(req);
+    }
+  }
+
+  // 3. Final fallback to plain .htm file
   return fileHandler(req);
 }
 

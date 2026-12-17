@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <!--
   s60sc 2022, 2023, 2025
@@ -7,7 +6,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ESP32-CAM_MJPEG2SD</title>
     <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="80">📷</text></svg>'>
 
@@ -49,7 +48,11 @@
         --markerSize: 1rem; /* must be specific value, not calc */
       }
 
-      html body {height: 100%;}
+      html, body {
+        min-height: 100dvh; /* Dynamic viewport height for mobile browsers */
+        margin: 0;
+        padding: 0;
+      }
 
       body {
         font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -258,7 +261,7 @@
         accent-color: var(--buttonActive);
       }
 
-      input[type="text"]{
+      input[type="text"], input[type="password"], input[type="email"]{
         font-size: var(--inputSize);
         width: calc(var(--buttonSize) * 6);
       }
@@ -418,7 +421,7 @@
         margin-top: calc(-0.5 * var(--bigThumbSize));
       }
 
-      div[name="rangeVal"] {
+      div.rangeVal {
         /* shape & location of marker relative to thumb */
         width: calc(var(--markerSize) * 2);
         height: var(--markerSize);
@@ -433,11 +436,11 @@
         border-radius: 25%;
         pointer-events: none;
       }
-      div[name="rangeVal"].rvThumb {
+      div.rangeVal.rvThumb {
         margin-top: calc(-0.5 * var(--bigThumbSize) - var(--buttonQuart));
       }
 
-      div[name="rangeMin"], div[name="rangeMax"] {
+      div.rangeMin, div.rangeMax {
         display: inline-block;
         padding: 0 var(--buttonQuart);
         pointer-events: none;
@@ -445,7 +448,13 @@
 
       /* checkbox slider */
 
-      /* Hide the default checkbox */
+      .switch {
+        display: inline-block;
+        min-height: 44px; /* Minimum touch target for mobile */
+        vertical-align: middle;
+      }
+			
+			/* Hide the default checkbox */
       .switch input[type="checkbox"] {
         display: none;
       }
@@ -628,7 +637,7 @@
       .sep {
         border: 1px solid var(--itemBorder);
         height: var(--buttonDbl);
-        margin: var(--buttonQuart);
+        margin: var(--buttonQuart) var(--buttonQuart) 0;
       }
       .vsep {
         border: 1px solid var(--itemBorder);
@@ -881,7 +890,7 @@
       }
 
       .touchDisabled {
-        touch-action: none;
+        touch-action: none; /* Prevent scroll while using RC controls */
       }
 
       .audButtons {
@@ -905,22 +914,26 @@
   <body>
     <div class="tab">
       <ul class="navtop">
-        <li><button class="tablinks camTab active" name="mainPage">Camera</button></li>
-        <li><button class="tablinks" name="ShowLog">Show Log</button></li>
-        <li><button class="tablinks" name="EditConfig">Edit Config</button></li>
-        <li><button class="tablinks" name="DeviceHub" style="display: none;">Camera Hub</button></li>
-        <button class="tablinks" onclick="window.location.href='/web?OTA.htm'">OTA Upload</button>
+        <li><button type="button" class="tablinks camTab active" name="mainPage">Camera</button></li>
+        <li><button type="button" class="tablinks" name="ShowLog">Show Log</button></li>
+        <li><button type="button" class="tablinks" name="EditConfig">Edit Config</button></li>
+        <li><button type="button" class="tablinks" name="DeviceHub" style="display: none;">Camera Hub</button></li>
+        <li><button type="button" class="tablinks" onclick="window.location.href='/web?OTA.htm'">OTA Upload</button></li>
       </ul>
       <section id="main">
         <nav id="maintoolbar">
           <ul class="navtop">
             <li><span id="recording-indicator" class="hidden" style="float: right; display: none;"></span></li>
-            <li><button id="forceRecord" style="float:right;">➤&nbsp;Start Recording</button></li>
-            <li><div class="sep"></div></li>
-            <li><button id="forceStream" class="local" style="float:right;">➤&nbsp;Start Stream</button></li>
-            <li><button id="get-still" class="local" style="float:right;">Get Still</button></li>
-            <li><div class="sep"></div></li>
-            <li><button id="forcePlayback" class="local disabled" style="float:right;" title="Select a video in 'Playback & File Transfers' to activate playback.">➤&nbsp;Start Playback</button></li>
+            <li><button type="button" id="forceRecord" style="float:right;">➤&nbsp;Start Recording</button></li>
+            <li>
+              <div class="sep"></div>
+            </li>
+            <li><button type="button" id="forceStream" class="local" style="float:right;">➤&nbsp;Start Stream</button></li>
+            <li><button type="button" id="get-still" class="local" style="float:right;">Get Still</button></li>
+            <li>
+              <div class="sep"></div>
+            </li>
+            <li><button type="button" id="forcePlayback" class="local disabled" style="float:right;" title="Select a video in 'Playback & File Transfers' to activate playback.">➤&nbsp;Start Playback</button></li>
           </ul>
         </nav>
       </section>
@@ -938,11 +951,11 @@
                 <nav class="quick-nav" id="picSettings" name="picture-settings">📺</nav>
                 <nav class="quick-nav" id="accSettings" name="access-settings">🔧</nav>
                 <div class="micContainer">
-                  <button class="quick-nav audButtons disabled" id="micRem">🎤</button>
+                  <button type="button" class="quick-nav audButtons disabled" id="micRem">🎤</button>
                   <canvas id="micLevel"></canvas>
                 </div>
                 <div class="spkrContainer">
-                  <button class="quick-nav audButtons disabled" id="spkrRem">🔈</button>
+                  <button type="button" class="quick-nav audButtons disabled" id="spkrRem">🔈</button>
                   <canvas id="spkrLevel"></canvas>
                 </div>
               </nav>
@@ -985,12 +998,12 @@
                     </div>
                   </div>
                   <div class="input-group" id="fps-group">
-                      <label for="fps">FPS</label>
-                      <input title="Set camera required frames per second" type="range" id="fps" min="1" max="30" value="10">
+                    <label for="fps">FPS</label>
+                    <input title="Set camera required frames per second" type="range" id="fps" min="1" max="30" value="10">
                   </div>
                   <div class="input-group" id="quality-group">
-                      <label for="quality">Quality</label>
-                      <input title="Set the recording quality" type="range" id="quality" min="4" max="63" value="10">
+                    <label for="quality">Quality</label>
+                    <input title="Set the recording quality" type="range" id="quality" min="4" max="63" value="10">
                   </div>
                   <div class="input-group" id="micGain-group">
                     <label for="micGain">Microphone Gain</label>
@@ -1010,9 +1023,9 @@
                   </div>
                   <div class="input-group" id="lamp-group">
                     <label for="lampLevel">Lamp</label>
-                     <input title="Control onboard lamp led brightness" type="range" id="lampLevel" min="0" max="4" value="0">
+                    <input title="Control onboard lamp led brightness" type="range" id="lampLevel" min="0" max="4" value="0">
                   </div>
-                </div>
+              </div>
               </nav>
               <nav class="menu panel" id="picture-settings">
                 <input type="checkbox" id="settings-cb" class="menu-action local">
@@ -1021,10 +1034,10 @@
                 <div class='addButtons'></div>
                 <div>
                   <div class="input-group" id="xclk-group">
-                      <label for="xclkMhz">Clock MHz</label>
-                      <div class="text">
-                          <input id="xclkMhz" title="Set camera clock speed in MHz" type="number" minlength="1" maxlength="2" size="2" value="20">
-                      </div>
+                    <label for="xclkMhz">Clock MHz</label>
+                    <div class="text">
+                      <input id="xclkMhz" title="Set camera clock speed in MHz" type="number" minlength="1" maxlength="2" size="2" value="20">
+                    </div>
                   </div>
                   <div class="input-group" id="brightness-group">
                     <label for="brightness">Brightness</label>
@@ -1045,7 +1058,7 @@
                     </div>
                     <div class="input-group" id="denoise-group">
                       <label for="denoise">De-Noise</label>
-                      <div name="rangeMin">Auto</div>
+                      <div class="rangeMin">Auto</div>
                       <input type="range" id="denoise" min="0" max="8" value="0">
                     </div>
                   </div>
@@ -1084,9 +1097,9 @@
                   </div>
                   <div class="input-group hidden" id="agc_gain-group">
                     <label for="agc_gain" id="agc_gain_lab">Gain</label>
-                    <div name="rangeMin">1x</div>
+                    <div class="rangeMin">1x</div>
                     <input type="range" id="agc_gain" min="0" max="30" value="5">
-                    <div name="rangeMax">31x</div>
+                    <div class="rangeMax">31x</div>
                   </div>
                   <div class="input-group" id="hmirror-group">
                     <label for="hmirror">H-Mirror</label>
@@ -1104,11 +1117,11 @@
                   </div>
                   <div class="ALLOV hidden">
                     <div class="input-group" id="awb-group">
-                        <label for="awb">AWB Enable</label>
-                        <div class="switch">
-                            <input id="awb" type="checkbox" checked>
-                            <label class="slider" for="awb"></label>
-                        </div>
+                      <label for="awb">AWB Enable</label>
+                      <div class="switch">
+                        <input id="awb" type="checkbox" checked>
+                        <label class="slider" for="awb"></label>
+                      </div>
                     </div>
                     <div class="input-group" id="awb_gain-group">
                       <label for="awb_gain" id="awbg_lab">AWB Gain</label>
@@ -1144,9 +1157,9 @@
                     </div>
                     <div class="input-group" id="gainceiling-group">
                       <label for="gainceiling">Gain Ceiling</label>
-                      <div name="rangeMin">2x</div>
+                      <div class="rangeMin">2x</div>
                       <input type="range" id="gainceiling" min="0" max="6" value="0">
-                      <div name="rangeMax">128x</div>
+                      <div class="rangeMax">128x</div>
                     </div>
                     <div class="input-group" id="lenc-group">
                       <label for="lenc">Lens Correction</label>
@@ -1209,11 +1222,11 @@
                     <input title="Minimum number of frames to be captured or the file is deleted" type="range" id="minf" min="0" max="20" value="5">
                   </div>
                   <div class="input-group" id="record-group">
-                      <label for="record">Save Capture</label>
-                      <div class="switch">
-                        <input id="record" type="checkbox">
-                        <label title="Enable recording on motion detection" class="slider" for="record"></label>
-                      </div>
+                    <label for="record">Save Capture</label>
+                    <div class="switch">
+                      <input id="record" type="checkbox">
+                      <label title="Enable recording on motion detection" class="slider" for="record"></label>
+                    </div>
                   </div>
                   <div class="input-group" id="dbgMotion-group">
                     <label for="dbgMotion">Show Motion</label>
@@ -1257,15 +1270,16 @@
                     </select>
                   </div>
                   <div>
-                    <progress id="progressBar" value="0" max="100" class="info"></progress>%
+                    <progress id="progressBar" value="0" max="100" class="info"></progress>
+                    <span id="progressText" style="margin-left: 0.5rem;">0</span>%
                   </div>
                   <br>
                   <section id="buttons">
-                    <button class="local" title="Download selected file from SD card" id="download" style="float:right" value="1">Download</button>
-                    <button class="local" title="Upload selected file/folder to Fileserver" id="upload" style="float:left" value="1">File Upload</button>
-                    <button class="local" title="Delete selected file/folder from SD card" id="delete" style="float:right" value="1">Delete</button>
+                    <button type="button" class="local" title="Download selected file from SD card" id="download" style="float:right" value="1">Download</button>
+                    <button type="button" class="local" title="Upload selected file/folder to Fileserver" id="upload" style="float:left" value="1">File Upload</button>
+                    <button type="button" class="local" title="Delete selected file/folder from SD card" id="delete" style="float:right" value="1">Delete</button>
                   </section>
-  <!--
+                  <!--
                   <div class="input-group" id="auth-group">
                     <label for="useFtps">Use FTPS</label>
                     <div class="switch">
@@ -1308,29 +1322,29 @@
                   </div>
                   <div class="input-group" id="wifi-group">
                     <label for="hostName">Host Name</label>
-                    <input id="hostName" name="hostName" maxlength="32" placeholder="Host name">
+                    <input id="hostName" name="hostName" type="text" maxlength="32" placeholder="Host name">
                   </div>
                   <div class="input-group wifi-only" id="wifi-group">
                     <label for="ST_SSID">SSID</label>
-                    <input id="ST_SSID" name="ST_SSID" maxlength="32" placeholder="Router SSID">
+                    <input id="ST_SSID" name="ST_SSID" type="text" maxlength="32" placeholder="Router SSID">
                   </div>
                   <div class="input-group wifi-only" id="wifi-group">
                     <label for="ST_Pass">Password</label>
-                    <input id="ST_Pass" name="ST_Pass" maxlength="64" placeholder="Router password">
+                    <input id="ST_Pass" name="ST_Pass" type="password" maxlength="64" placeholder="Router password">
                   </div>
-									<div class="input-group">
-										<span class="info-label">External&nbsp;IP</span>
-										<div id="extIP" class="displayonly">&nbsp;</div>
-									</div>
-									<div class="input-group">
-										<span class="info-label">MAC&nbsp;Address</span>
-										<div id="macAddressWiFi" class="displayonly">&nbsp;</div>
-									</div>
+                  <div class="input-group">
+                    <span class="info-label">External&nbsp;IP</span>
+                    <div id="extIP" class="displayonly">&nbsp;</div>
+                  </div>
+                  <div class="input-group">
+                    <span class="info-label">MAC&nbsp;Address</span>
+                    <div id="macAddressWiFi" class="displayonly">&nbsp;</div>
+                  </div>
                   <br>
                   <div class="subheader">Clock settings</div>
                   <div class="input-group" id="time-group">
                     <label for="timezone">Time Zone</label>
-                    <input id="timezone" name="timezone" maxlength="64" placeholder="Time zone string">
+                    <input id="timezone" name="timezone" type="text" maxlength="64" placeholder="Time zone string">
                   </div>
                   <div class="input-group" id="time-group">
                     <label for="regionSel">Select Region</label>
@@ -1348,23 +1362,23 @@
                   <div class="subheader">FTP / HTTPS settings</div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsServer">File Server</label>
-                    <input id="fsServer" name="fsServer" maxlength="32" placeholder="File server name">
+                    <input id="fsServer" name="fsServer" type="text" maxlength="32" placeholder="File server name">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsPort">FS port</label>
-                    <input id="fsPort" name="fsPport" maxlength="6" placeholder="File server port">
+                    <input id="fsPort" name="fsPport" type="text" maxlength="6" placeholder="File server port">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="ftpUser">FTP user name</label>
-                    <input id="ftpUser" name="ftpUser" maxlength="32" placeholder="FTP user name">
+                    <input id="ftpUser" name="ftpUser" type="text" maxlength="32" placeholder="FTP user name">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="FS_Pass">FS password</label>
-                    <input id="FS_Pass" name="FS_Pass" maxlength="32" placeholder="File server password">
+                    <input id="FS_Pass" name="FS_Pass" type="password" maxlength="32" placeholder="File server password">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsWd">FS root dir</label>
-                    <input id="fsWd" name="fsWd" maxlength="64" placeholder="Working directory path">
+                    <input id="fsWd" name="fsWd" type="text" maxlength="64" placeholder="Working directory path">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsUse">Upload method:</label>FTP&nbsp;
@@ -1377,33 +1391,33 @@
                   <div class="subheader">SMTP settings</div>
                   <div class="input-group" id="smtp-group">
                     <label for="smtp_server">SMTP server</label>
-                    <input id="smtp_server" name="smtp_server" maxlength="32" placeholder="smtp server name">
+                    <input id="smtp_server" name="smtp_server" type="text" maxlength="32" placeholder="smtp server name">
                   </div>
                   <div class="input-group" id="smtp-group">
                     <label for="smtp_port">SMTP port</label>
-                    <input id="smtp_port" name="smtp_port" maxlength="6" placeholder="smtp port">
+                    <input id="smtp_port" name="smtp_port" type="text" maxlength="6" placeholder="smtp port">
                   </div>
                   <div class="input-group" id="smtp-group">
                     <label for="smtp_login">SMTP login</label>
-                    <input id="smtp_login" name="smtp_login" maxlength="32" placeholder="smtp login email">
+                    <input id="smtp_login" name="smtp_login" type="email" maxlength="32" placeholder="smtp login email">
                   </div>
                   <div class="input-group" id="smtp-group">
                     <label for="SMTP_Pass">SMTP password</label>
-                    <input id="SMTP_Pass" name="SMTP_Pass" maxlength="32" placeholder="smtp password">
+                    <input id="SMTP_Pass" name="SMTP_Pass" type="password" maxlength="32" placeholder="smtp password">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="smtp_email">SMTP email</label>
-                    <input id="smtp_email" name="smtp_email" maxlength="64" placeholder="smtp email to">
+                    <input id="smtp_email" name="smtp_email" type="email" maxlength="64" placeholder="smtp email to">
                   </div>
                   <br>
                   <div class="subheader">Authentication settings</div>
                   <div class="input-group" id="auth-group">
-                      <label for="Auth_Name">Web login</label>
-                      <input id="Auth_Name" name="Auth_Name" maxlength="32" placeholder="Authentication user name">
+                    <label for="Auth_Name">Web login</label>
+                    <input id="Auth_Name" name="Auth_Name" type="text" maxlength="32" placeholder="Authentication user name">
                   </div>
                   <div class="input-group" id="auth-group">
-                      <label for="Auth_Pass">Web password</label>
-                      <input id="Auth_Pass" name="Auth_Pass" maxlength="32" placeholder="Authentication password">
+                    <label for="Auth_Pass">Web password</label>
+                    <input id="Auth_Pass" name="Auth_Pass" type="password" maxlength="32" placeholder="Authentication password">
                   </div>
                   <div class="input-group" id="auth-group">
                     <label for="useHttps">Use HTTPS</label>
@@ -1427,52 +1441,52 @@
           </div>
           <section id="footer">
             <div class="info-group center">
-                <span class="info-label">Version</span>
-                <div id="fw_version" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Version</span>
+              <div id="fw_version" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Ambient&nbsp;Light</span>
-                <div id="llevel" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Ambient&nbsp;Light</span>
+              <div id="llevel" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Night&nbsp;Time</span>
-                <div id="night" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Night&nbsp;Time</span>
+              <div id="night" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Camera&nbsp;Temp</span>
-                <div id="atemp" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Camera&nbsp;Temp</span>
+              <div id="atemp" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Battery&nbsp;Voltage</span>
-                <div id="battv" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Battery&nbsp;Voltage</span>
+              <div id="battv" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">&nbsp;Camera&nbsp;local&nbsp;time</span>
-                <div id="clock" class="info displayonly">&nbsp;</div>
+              <span class="info-label">&nbsp;Camera&nbsp;local&nbsp;time</span>
+              <div id="clock" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Up&nbsp;time</span>
-                <div id="up_time" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Up&nbsp;time</span>
+              <div id="up_time" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Signal&nbsp;Strength</span>
-                <div id="wifi_rssi" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Signal&nbsp;Strength</span>
+              <div id="wifi_rssi" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Free&nbsp;heap</span>
-                <div id="free_heap" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Free&nbsp;heap</span>
+              <div id="free_heap" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Free&nbsp;PSRAM</span>
-                <div id="free_psram" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Free&nbsp;PSRAM</span>
+              <div id="free_psram" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Free&nbsp;SD</span>
-                <div id="free_bytes" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Free&nbsp;SD</span>
+              <div id="free_bytes" class="info displayonly">&nbsp;</div>
             </div>
             <div class="info-group center">
-                <span class="info-label">Total&nbsp;SD</span>
-                <div id="total_bytes" class="info displayonly">&nbsp;</div>
+              <span class="info-label">Total&nbsp;SD</span>
+              <div id="total_bytes" class="info displayonly">&nbsp;</div>
             </div>
           </section>
         </div>
@@ -1488,7 +1502,7 @@
             <div id="RCenable" class="hidden">
               <div class="RCcontrolFmt RCbuttonFmt" title="Switch RC controls on / off">
                 <svg class="svgIcon">
-                  <rect class="RCoff"/>
+                  <rect class="RCoff" />
                   <text class="RCbutton local" id="RCcontrols">🎮</text>
                 </svg>
               </div>
@@ -1496,7 +1510,7 @@
             <div id="RCdisplay" class="hidden touchDisabled">
               <div class="RCcontrolFmt RClightsFmt" title="Switch RC lights on / off">
                 <svg class="svgIcon">
-                  <rect class="RCoff"/>
+                  <rect class="RCoff" />
                   <text class="RCcontrol local" id="RClights">💡</text>
                 </svg>
               </div>
@@ -1520,14 +1534,14 @@
       <div class="grid-cols4">
         <div class="input-group" style="grid-column: span 1; grid-row: span 3">
           <fieldset>
-          <legend id="selectLog">Select Log</legend>
-          <div>
-            <label title="Display RTC RAM log" for="rtcram">RTC RAM</label>
-            <input class="local" id="rtcram" type="radio" name="logType" value="0" checked>
-            <br>
-            <label title="Display SD Card log" for="sdcard">&nbsp;SD Card</label>
-            <input class="local" id="sdcard" type="radio" name="logType" value="1">
-          </div>
+            <legend id="selectLog">Select Log</legend>
+            <div>
+              <label title="Display RTC RAM log" for="rtcram">RTC RAM</label>
+              <input class="local" id="rtcram" type="radio" name="logType" value="0" checked>
+              <br>
+              <label title="Display SD Card log" for="sdcard">&nbsp;SD Card</label>
+              <input class="local" id="sdcard" type="radio" name="logType" value="1">
+            </div>
           </fieldset>
         </div>
         <div class="input-group" id="dbg-group" style="text-align: left">
@@ -1551,32 +1565,32 @@
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text id="showsys" class="midText">System</text>
           </svg>
         </div>
         <div style="grid-column: span 4"><br></div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local" id="refreshLog">Refresh Log</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local" id="clearLog">Clear Log</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text id="save" class="midText">Save</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text id="reset" class="midText">Reboot ESP</text>
           </svg>
         </div>
@@ -1593,25 +1607,25 @@
       <div class="grid-cols4">
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text id="save" class="midText">Save</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text id="reset" class="midText">Reboot ESP</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text id="deldata" class="midText">Reload /data</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text id="clear" class="midText">Clear NVS</text>
           </svg>
         </div>
@@ -1624,61 +1638,61 @@
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="wifi">Network</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="streaming">Streaming</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="motion">Motion</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="peripherals">Peripherals</text>
           </svg>
         </div>
         <div>
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="other">Other</text>
           </svg>
         </div>
         <div id="AudconfigBtn" class="hidden">
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="Audconfig">Audio</text>
           </svg>
         </div>
         <div id="EthconfigBtn" class="hidden">
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="Ethconfig">Ethernet</text>
           </svg>
         </div>
         <div id="RCconfigBtn" class="hidden">
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="RCconfig">RC Config</text>
           </svg>
         </div>
         <div id="SVconfigBtn" class="hidden">
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="SVconfig">Servos</text>
           </svg>
         </div>
         <div id="PGconfigBtn" class="hidden">
           <svg>
-            <rect class="buttonRect" tabindex="0"/>
+            <rect class="buttonRect" tabindex="0" />
             <text class="local midText" id="PGconfig">PG Control</text>
           </svg>
         </div>
@@ -1693,9 +1707,9 @@
         <!-- Input field for users to enter individual IPs -->
         <label for="ipInput">Enter IP address:&nbsp;</label>
         <input type="text" id="ipInput" class="local">
-        <button id="addIpButton" class="local" onclick="addIP()">Add IP</button>
-        <button id="clearStorageButton" class="local" onclick="clearLocalStorage()">Delete All</button>
-        <button id="refreshAllButton" class="local" onclick="refreshAllContainers(true)">Refresh</button>
+        <button type="button" id="addIpButton" class="local">Add IP</button>
+        <button type="button" id="clearStorageButton" class="local">Delete All</button>
+        <button type="button" id="refreshAllButton" class="local">Refresh</button>
       </div>
       <!-- Container to hold the image elements -->
       <div id="imageContainer"></div>
@@ -1744,34 +1758,52 @@
       // shorter the waitTime, more responsive RC but more load on ESP32
       let waitTime = 20;        // minimum wait in ms between controller updates
 
-      function appInit() {
-        view = $('#stream');
-        viewContainer = $('#stream-container');
-        recordButton = $('#forceRecord');
-        recordingIndicator = $('#recording-indicator');
-        streamButton = $('#forceStream');
-        playbackButton = $('#forcePlayback');
-        $('#steerDirection').min = 0 - maxSteerAngle;
-        $('#steerDirection').max = maxSteerAngle;
-        $('#steerDirection').classList.add(steerOrientation);
-        $('#motorSpeed').max = maxDutyCycle;
-        $('#motorSpeed').min = allowReverse ? 0 - maxDutyCycle : 0;
-        $('#motorSpeed').classList.add(motorOrientation);
-        const RCcfgObserver = new IntersectionObserver((entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting && isHidden($('#RCdisplay'))) doLoadStatus = true;
-          });
-        });
-        RCcfgObserver.observe($('#RCconfigBtn'));
-        sustainId = +appClock + Math.ceil(refreshInterval / 1000);
-        fetchTimeZones();
-      }
+			function appInit() {
+				view = $('#stream');
+				viewContainer = $('#stream-container');
+				recordButton = $('#forceRecord');
+				recordingIndicator = $('#recording-indicator');
+				streamButton = $('#forceStream');
+				playbackButton = $('#forcePlayback');
+
+				const steerEl = $('#steerDirection');
+				if (steerEl) {
+					steerEl.min = -maxSteerAngle;
+					steerEl.max = maxSteerAngle;
+					if (steerOrientation) steerEl.classList.add(steerOrientation);
+				}
+
+				const motorEl = $('#motorSpeed');
+				if (motorEl) {
+					motorEl.max = maxDutyCycle;
+					motorEl.min = allowReverse ? -maxDutyCycle : 0;
+					if (motorOrientation) motorEl.classList.add(motorOrientation);
+				}
+
+				const rcBtn = $('#RCconfigBtn');
+				if (rcBtn && 'IntersectionObserver' in window) {
+					const RCcfgObserver = new IntersectionObserver((entries) => {
+						entries.forEach((entry) => {
+							if (!entry.isIntersecting && typeof isHidden === 'function' && isHidden($('#RCdisplay'))) {
+								doLoadStatus = true;
+							}
+						});
+					});
+					RCcfgObserver.observe(rcBtn);
+				}
+
+				if (typeof appClock !== 'undefined' && typeof refreshInterval !== 'undefined') {
+					sustainId = +appClock + Math.ceil(refreshInterval / 1000);
+				}
+				if (typeof fetchTimeZones === 'function') fetchTimeZones();
+			}
+
 
       async function processStatus(dest, key, value, fromUser = true) {
         // process change to status value
         if (dest == ID) {
           // operation based on ID
-          if (RCsliders(key, value)) return;
+          if (typeof RCsliders === 'function' && RCsliders(key, value)) return;
           if (key == "wifi") getConfig("0");
           else if (key == "hostName") {
             document.title = value;
@@ -1782,7 +1814,7 @@
           else if (key == "logType") { logType = value; sendControl(key, value); return; }
           else if (key == "refreshVal") refreshInterval = value * 1000;
           else if (key == "heartbeatRC") heartbeatInterval = value * 1000;
-          else if (key == "clockUTC") { appClock = value; checkTime(value); }
+          else if (key == "clockUTC") { appClock = value; if (typeof checkTime === 'function') checkTime(value); }
           else if (key == "streaming") getConfig("012345678");
           else if (key == "motion") getConfig("01");
           else if (key == "other") getConfig("012");
@@ -1835,7 +1867,7 @@
           else if (key == "micSdPin") micState(value);
           else if (key == "mampSdIo") spkrState(value);
           else if (key == 'save') await sleep(600); // allow last input to debounce
-          if (fromUser && !$('#'+key).classList.contains("local")) debounceSendControl(key, value);
+          if (fromUser && $('#'+key) && !$('#'+key).classList.contains("local")) debounceSendControl(key, value);
         }
         else if (dest == CLASS) {
           // operations based on class
@@ -1854,13 +1886,15 @@
         // update camera button text
         if (firstCall) {
           cameraModel = value;
-          $('.camTab').innerHTML = cameraModel;
+          const camTab = $('.camTab');
+          if (camTab) camTab.textContent = cameraModel;
+
           // customise camera parameters according to camera model
           if (cameraModel == "OV2640") {
             // change button labels
-            $('#aec2_lab').innerHTML = "AEC DSP";
-            $('#awbg_lab').innerHTML = "AWB Gain";
-            $('#dcw_lab').innerHTML = "DCW (Downsize)";
+            const aec2Lab = $('#aec2_lab'); if (aec2Lab) aec2Lab.textContent = "AEC DSP";
+            const awbgLab = $('#awbg_lab'); if (awbgLab) awbgLab.textContent = "AWB Gain";
+            const dcwLab = $('#dcw_lab'); if (dcwLab) dcwLab.textContent = "DCW (Downsize)";
             // change range slider parameters
             changeRange('brightness', "-2", "2", "0");
             changeRange('contrast', "-2", "2", "0");
@@ -1869,8 +1903,13 @@
             changeRange('gainceiling', "0", "6", "0");
             changeRange('aec_value', "0", "1200", "204");
             changeRange('agc_gain', "0", "30", "5", true);
-            $('#gainceiling').parentElement.children.rangeMin.innerHTML = '2x';
-            $('#gainceiling').parentElement.children.rangeMax.innerHTML = '128x';
+            const gcParent = $('#gainceiling').parentElement;
+            if (gcParent) {
+              const minEl = gcParent.querySelector('.rangeMin');
+              const maxEl = gcParent.querySelector('.rangeMax');
+              if (minEl) minEl.textContent = '2x';
+              if (maxEl) maxEl.textContent = '128x';
+            }
             // show additional options
             $$('div.ALLOV').forEach(el => {show(el)});
             $$('#framesize option').forEach(el => {
@@ -1878,9 +1917,9 @@
             });
           } else if (cameraModel == "OV3660" || cameraModel == "OV5640") {
             // change button labels
-            $('#aec2_lab').innerHTML = "Night Mode";
-            $('#awbg_lab').innerHTML = "Manual AWB";
-            $('#dcw_lab').innerHTML = "Advanced AWB";
+            const aec2Lab = $('#aec2_lab'); if (aec2Lab) aec2Lab.textContent = "Night Mode";
+            const awbgLab = $('#awbg_lab'); if (awbgLab) awbgLab.textContent = "Manual AWB";
+            const dcwLab = $('#dcw_lab'); if (dcwLab) dcwLab.textContent = "Advanced AWB";
             // change range slider parameters
             changeRange('brightness', "-3", "3", "0");
             changeRange('contrast', "-3", "3", "0");
@@ -1898,9 +1937,9 @@
             changeRange('aec_value', "0", avMax, "320");
           } else if (cameraModel == "PY260") {
             // change button labels
-            $('#aec2_lab').innerHTML = "AGC Auto";
-            $('#aec_value_lab').innerHTML = "Exposure";
-            $('#agc_gain_lab').innerHTML = "Analog Gain";
+            const aec2Lab = $('#aec2_lab'); if (aec2Lab) aec2Lab.textContent = "AGC Auto";
+            const aecValLab = $('#aec_value_lab'); if (aecValLab) aecValLab.textContent = "Exposure";
+            const agcGainLab = $('#agc_gain_lab'); if (agcGainLab) agcGainLab.textContent = "Analog Gain";
             // change range slider parameters
             changeRange('brightness', "-4", "4", "0");
             changeRange('contrast', "-3", "3", "0");
@@ -1910,15 +1949,23 @@
             changeRange('quality', "0", "2", "1");
             // change select option order
             const effects = ['Bluish', 'Redish', 'B & W', 'Sepia', 'Negative', 'Greenish'];
-            for (let i = 1; i < $('#special_effect').options.length; i++) $('#special_effect').options[i].innerHTML = effects[i-1];
+            const seEl = $('#special_effect');
+            if (seEl) {
+              for (let i = 1; i < seEl.options.length; i++) seEl.options[i].textContent = effects[i-1];
+            }
             const modes = ['Sunny', 'Office', 'Cloudy', 'Home'];
-            for (let i = 1; i < $('#wb_mode').options.length; i++) $('#wb_mode').options[i].innerHTML = modes[i-1];
+            const wbEl = $('#wb_mode');
+            if (wbEl) {
+              for (let i = 1; i < wbEl.options.length; i++) wbEl.options[i].textContent = modes[i-1];
+            }
             // show additional options
             $$('div.PY260').forEach(el => {show(el)});
             $$('#framesize option').forEach(el => {
               if (el.classList.contains(cameraModel)) show(el);
             });
-          } else alert("Unhandled camera model: " + cameraModel);
+          } else {
+            alert("Unhandled camera model: " + cameraModel);
+          }
         }
         firstCall = false;
       }
@@ -1926,38 +1973,46 @@
       function changeRange(id, min, max, val, isX = false) {
         // set parameters for range slider
         const range = $('#'+id);
+        if (!range) return;
         range.min = min;
         range.max = max;
         range.value = val;
-        range.parentElement.children.rangeMin.innerHTML = isX ? (parseInt(min)+1)+'x' : min;
-        range.parentElement.children.rangeMax.innerHTML = isX ? (parseInt(max)+1)+'x' : max;
-      }
-
-      function navigation(key) {
-        const i = $('#'+key); // the clicked icon
-        const m = $('#'+i.getAttribute('name')); // the associated menu
-
-        // toggle selected icon as active, others inactive
-        i.classList.toggle('active');
-        $$('nav.quick-nav:not(#'+i.id+')').forEach(el => {el.classList.remove('active')});
-
-        // toggle menu attached to icon as active, others inactive
-        m.classList.toggle('active');
-        $$('nav.panel:not(#'+m.id+')').forEach(el => {el.classList.remove('active')});
-        m.querySelector('.menu-action').checked = isActive(i); // open if icon toggled active, close if not
-
-        if (isActive(i)) {
-          $('#menu-selector').classList.remove('menu-closed');
-          $('#menu-selector').classList.add('menu-open');
-        } else {
-          $('#menu-selector').classList.add('menu-closed');
-          $('#menu-selector').classList.remove('menu-open');
+        const parent = range.parentElement;
+        if (parent) {
+          const rangeMin = parent.querySelector('.rangeMin');
+          const rangeMax = parent.querySelector('.rangeMax');
+          if (rangeMin) rangeMin.textContent = isX ? (parseInt(min, 10)+1)+'x' : min;
+          if (rangeMax) rangeMax.textContent = isX ? (parseInt(max, 10)+1)+'x' : max;
         }
       }
 
+			function navigation(key) {
+				const i = $('#' + key);
+				if (!i) return;
+				const menuName = i.getAttribute('name');
+				const m = menuName ? $('#' + menuName) : null;
+				if (!m) return;
+
+				const active = i.classList.toggle('active');
+				$$('nav.quick-nav:not(#' + i.id + ')').forEach(el => el.classList.remove('active'));
+
+				m.classList.toggle('active', active);
+				$$('nav.panel:not(#' + m.id + ')').forEach(el => el.classList.remove('active'));
+
+				const menuAction = m.querySelector('.menu-action');
+				if (menuAction) menuAction.checked = active;
+
+				const menuSelector = $('#menu-selector');
+				if (menuSelector) {
+					menuSelector.classList.toggle('menu-open', active);
+					menuSelector.classList.toggle('menu-closed', !active);
+				}
+			}
+
       function pinMenu() {
         // toggle menu pinned status
-        if ($('#menu-container').classList.contains('menu-pinned')) {
+        const menuContainer = $('#menu-container');
+        if (menuContainer.classList.contains('menu-pinned')) {
           $$('.menu-pinned').forEach(el => {
             el.classList.remove('menu-pinned');
             el.classList.add('menu-floating');
@@ -1978,7 +2033,9 @@
         if (response.ok) {
           sustainId = +appClock + Math.ceil(refreshInterval / 1000);
           return true;
-        } else alert("checkTask - " + response.status + ": " + response.statusText);
+        } else {
+          alert("checkTask - " + response.status + ": " + response.statusText);
+        }
         return false;
       }
 
@@ -1986,7 +2043,9 @@
         stopAll("doDownload");
         try {
           if (await checkTask('/sustain?download=0')) window.location.href = webServer + '/sustain?download=0';
-        } catch (error) {alert("doDownload - " + error);}
+        } catch (error) {
+          alert("doDownload - " + error);
+        }
       }
 
       function getStill() {
@@ -2095,13 +2154,13 @@
       }
 
       async function stopAll(caller, sendStop = true) {
-        closeMic(wsInd);
+        if (typeof closeMic === 'function') closeMic(wsInd);
         deactivateButton($('#micRem'));
-        closeSpkr(wsInd);
+        if (typeof closeSpkr === 'function') closeSpkr(wsInd);
         deactivateButton($('#spkrRem'));
         if (!isHidden(viewContainer)) {
           stopRC();
-          if (isSecure) await sleep(1000); // otherwise TLS crash
+          if (typeof isSecure !== 'undefined' && isSecure) await sleep(1000); // otherwise TLS crash
           window.stop();
         }
         if (isActive(playbackButton)) deactivatePlaybackButton(sendStop);
@@ -2126,24 +2185,39 @@
         return +thisActive;
       }
 
-      function showView(isFile) {
-        // set size values for given framesize
-        let sizeStr = '800x600';
-        if (isFile) {
-          // get framesize from filename
-          sizeStr = $('#sfile').value.split('_')[2]; // the frame type eg SVGA
-          $$('#framesize option').forEach(el => {
-            if (el.innerHTML.substr(0, sizeStr.length) == sizeStr) sizeStr = el.innerHTML; // now contains eg SVGA(800x600)
-          });
-        } else sizeStr = $('#framesize option:checked').innerHTML; // get framesize from selected framesize
+			function showView(isFile) {
+				// set size values for given framesize
+				let sizeStr = '800x600';
+				if (isFile) {
+					// get framesize from filename
+					const sfileVal = $('#sfile')?.value;
+					if (sfileVal) {
+						const frameType = sfileVal.split('_')[2];
+						if (frameType) {
+							const matchedOption = Array.from($$('#framesize option')).find(el =>
+								el.textContent.startsWith(frameType)
+							);
+							sizeStr = matchedOption ? matchedOption.textContent : frameType; // now contains eg SVGA(800x600)
+						}
+					}
+				} else {
+					const checkedOption = $('#framesize option:checked');
+					if (checkedOption) sizeStr = checkedOption.textContent; // get framesize from selected framesize
+				}
 
-        // determine actual image size using framesize pixels
-        const sizeData = sizeStr.match(/(\d+)x(\d+)/);
-        const fwidth = sizeData[1];
-        const fheight = sizeData[2];
-        imgSize = {width: fwidth, height: fheight};
-        sizeView('maxFit'); // initial view size
-      }
+				// determine actual image size using framesize pixels
+				const sizeData = sizeStr.match(/(\d+)x(\d+)/);
+				if (!sizeData) {
+					console.warn("Invalid size string:", sizeStr);
+					return;
+				}
+				imgSize = {
+					width: parseInt(sizeData[1], 10),
+					height: parseInt(sizeData[2], 10)
+				};
+				sizeView('maxFit');
+			}
+
 
       function calculateAspectRatioFit(srcWidth, srcHeight, maxWidth, maxHeight) {
         const ratio = Math.min(maxWidth / srcWidth, maxHeight / srcHeight);
@@ -2162,8 +2236,7 @@
         if (selectedSize == 'closeStream') {
           stopAll("closeStream");
           sendAll("stopStream", "0");
-        }
-        else {
+        } else {
           if (selectedSize == 'maxFit') {
             fitSize = calculateAspectRatioFit(imgSize.width, imgSize.height,
             window.screen.availWidth - $('#menu-container').offsetWidth - 25,
@@ -2175,14 +2248,14 @@
           }
           else if (selectedSize == 'fullAspect') {
             if (viewContainer.requestFullscreen) viewContainer.requestFullscreen();
-            else viewContainer.webkitRequestFullscreen();
+            else if (viewContainer.webkitRequestFullscreen) viewContainer.webkitRequestFullscreen();
             const r = calculateAspectRatioFit(imgSize.width, imgSize.height, window.screen.availWidth, window.screen.availHeight);
             viewContainer.style.cssText = 'width:'+r.width+'px; height:'+r.height+'px';
             view.style.cssText = "width: 100%; height:auto";
           }
           else if (selectedSize == 'fullSize') {
             if (viewContainer.requestFullscreen) viewContainer.requestFullscreen();
-            else viewContainer.webkitRequestFullscreen();
+            else if (viewContainer.webkitRequestFullscreen) viewContainer.webkitRequestFullscreen();
             viewContainer.style.cssText = 'width:'+window.screen.availWidth+'px; height:'+window.screen.availHeight+'px';
             view.style.cssText = "width: 100%; height: 100%";
           }
@@ -2193,15 +2266,15 @@
           }
           if ((selectedSize == 'actualSize' || selectedSize == 'maxFit') && document.fullscreenElement !== null) {
             if (document.exitFullscreen) document.exitFullscreen();
-            else document.webkitExitFullscreen(); /* Safari */
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen(); /* Safari */
           }
 
           // locate size buttons on screen
-          let buttonPos = baseFontSize / 4;
+          let buttonPos = (typeof baseFontSize !== 'undefined' ? baseFontSize : 16) / 4;
           $$('.iconSize').forEach(el => {
             if (el.id != selectedSize || el.id == "rotate") {
               el.style.right = buttonPos + 'px';
-              buttonPos += baseFontSize * 1.25;
+              buttonPos += (typeof baseFontSize !== 'undefined' ? baseFontSize : 16) * 1.25;
               show(el);
             } else hide(el);
           });
@@ -2209,20 +2282,27 @@
         }
       }
 
-      function saveImage() {
-        const canvas = document.createElement("canvas");
-        canvas.width = imgSize.width;
-        canvas.height = imgSize.height;
-        document.body.appendChild(canvas);
-        canvas.getContext('2d').drawImage(view,0,0);
-        let anchor = document.createElement("a");
-        anchor.download = $('#clock').innerHTML+".jpg";
-        anchor.href = canvas.toDataURL("image/jpeg");
-        anchor.click();
-        anchor.remove();
-        canvas.parentNode.removeChild(canvas);
-      }
+			function saveImage() {
+				if (!view || !imgSize?.width || !imgSize?.height) return;
 
+				const canvas = document.createElement("canvas");
+				canvas.width = imgSize.width;
+				canvas.height = imgSize.height;
+
+				const ctx = canvas.getContext('2d');
+				if (!ctx) return;
+
+				ctx.drawImage(view, 0, 0, canvas.width, canvas.height);
+
+				const clockEl = $('#clock');
+				const rawName = clockEl ? clockEl.textContent.trim() : "image";
+				const safeName = (rawName || "image").replace(/[:/\\?%*|"<>]/g, '-');
+
+				const anchor = document.createElement("a");
+				anchor.download = `${safeName}.jpg`;
+				anchor.href = canvas.toDataURL("image/jpeg", 0.92);
+				anchor.click();
+			}
 
       /************* user selection functions ************/
 
@@ -2241,29 +2321,48 @@
         return false;
       }
 
-      async function getFiles(filePath) {
-        // get list of files / folders
-        $$('*').forEach(el => { el.style.cursor = ("wait")});
-        const response = await fetch(encodeURI(webServer + '/control?sfile='+filePath));
-        if (response.ok) {
-          const fileData = await response.json();
-          Object.entries(fileData).forEach(([key, value]) => {
-            if (!value.includes("System") && !value.includes("FOUND")) {
-              let option = document.createElement("option");
-              option.text = value;
-              option.value = key;
-              $('#sfile').add(option);
-            }
-          });
-        } else alert("getFiles - " + response.status + ": " + response.statusText);
-        await sleep(500);
-        $$('*').forEach(el => { el.style.cursor = ("default")});
-      }
+			async function getFiles(filePath) {
+					const sfileEl = $('#sfile');
+					if (!sfileEl) return;
+
+					document.body.style.cursor = "wait";
+					try {
+							const response = await fetch(`${webServer}/control?sfile=${encodeURIComponent(filePath)}`);
+							if (response.ok) {
+									const fileData = await response.json();
+									if (fileData && typeof fileData === 'object') {
+											// Create a DocumentFragment to batch DOM updates
+											const fragment = document.createDocumentFragment();
+											
+											Object.entries(fileData).forEach(([key, val]) => {
+													if (typeof val === 'string' && !val.includes("System") && !val.includes("FOUND")) {
+															const option = document.createElement("option");
+															// Use textContent instead of .text for better performance and XSS safety
+															option.textContent = val; 
+															option.value = key;
+															fragment.appendChild(option);
+													}
+											});
+											
+											// Append all options in a single DOM operation to minimize reflows
+											sfileEl.appendChild(fragment);
+									}
+							} else {
+									alert(`getFiles - ${response.status}: ${response.statusText}`);
+							}
+					} catch (error) {
+							alert(`getFiles error: ${error.message}`);
+					} finally {
+							await sleep(500);
+							document.body.style.cursor = "default";
+					}
+			}
+
 
       function setFrameSize(key, value, fromUser) {
         if (fromUser) {
           sendControl(key, value);
-          sendControlResp("updateFPS", value); // needs to be after above
+          if (typeof sendControlResp === 'function') sendControlResp("updateFPS", value); // needs to be after above
         }
         return false;
       }
@@ -2272,17 +2371,17 @@
         if (value) {
           show($('#gainceiling-group'));
           hide($('#agc_gain-group'));
-          rangeSlider($('#gainceiling'));
+          if (typeof rangeSlider === 'function') rangeSlider($('#gainceiling'));
         } else {
           hide($('#gainceiling-group'));
           show($('#agc_gain-group'));
-          rangeSlider($('#agc_gain'));
+          if (typeof rangeSlider === 'function') rangeSlider($('#agc_gain'));
         }
       }
 
       function showAec() {
         show($('#aec_value-group'));
-        rangeSlider($('#aec_value'));
+        if (typeof rangeSlider === 'function') rangeSlider($('#aec_value'));
       }
 
       function sdFile(key, value) {
@@ -2301,7 +2400,7 @@
 			async function sendAll(key, val) {
 				sendControl(key, val);
 				// Await ensures the WebSocket message is queued/sent properly before the function resolves
-				await sendWsMsg('C' + key + '=' + val);
+				if (typeof sendWsMsg === 'function') await sendWsMsg('C' + key + '=' + val);
 			}
 
       function micState(value) {
@@ -2354,10 +2453,12 @@
 					
 					// Close off RC activity by sending stop commands
 					try {
-						// Await ensures commands are sent sequentially and catches connection drops
-						await sendWsMsg("D" + servoCenter, wsInd); // Center steering
-						await sendWsMsg("M0", wsInd);              // Stop motor
-						await sendWsMsg("L0", wsInd);              // Lights off
+						if (typeof sendWsMsg === 'function') {
+							// Await ensures commands are sent sequentially and catches connection drops
+							await sendWsMsg("D" + servoCenter, wsInd); // Center steering
+							await sendWsMsg("M0", wsInd);              // Stop motor
+							await sendWsMsg("L0", wsInd);              // Lights off
+						}
 					} catch (error) {
 						console.warn(`stopRC: Failed to send stop commands - ${error.message}`);
 						if (typeof showLog === 'function') {
@@ -2369,86 +2470,97 @@
 				}
 			}
 
-      function resetButton(buttonId) {
-        const rect = $('#'+buttonId).previousElementSibling;
-        if (rect.classList.contains('RCon')) {
-          rect.classList.remove('RCon');
-          rect.classList.add('RCoff');
-        }
-      }
+			function resetButton(buttonId) {
+				const rect = $('#' + buttonId)?.previousElementSibling;
+				rect?.classList.replace('RCon', 'RCoff');
+			}
 
       // minimum period of RC changes sent to esp32
-      let lastSend = 0;
-      function readyToSend() {
-        // prevent input overload on esp32
-        const now = (new Date).getTime();
-        if (now - lastSend > waitTime) {
-          lastSend = now;
-          return true;
-        } else return false;
-      }
+			let lastSend = 0;
+			function readyToSend() {
+				// prevent input overload on esp32
+				const now = Date.now();
+				const limit = typeof waitTime !== 'undefined' ? waitTime : 100;
+				if (now - lastSend > limit) {
+					lastSend = now;
+					return true;
+				}
+				return false;
+			}
 
-      function RCsliders(key, value) {
-        // RC control
-        let checkedRC = false;
+			function RCsliders(key, value) {
+				let checkedRC = false;
+				let doSend = false;
+				let val = parseInt(value, 10) || 0;
 
-        let doSend = false;
-        let val = parseInt(value);
-        if (key == "steerDirection" || key == "motorSpeed") {
-          if (readyToSend()) doSend = true;
-          checkedRC = true;
-          if (autoControl && !isImmed) {
-            // auto centre steering or stop motor if focus lost
-            val = 0;
-            const e = $('#'+key);
-            e.parentElement.children.rangeVal.innerHTML = '0';
-            rangeSlider(e, false);
-            doSend = true;
-          }
-          if (doSend) {
-            if (key == "steerDirection") {
-              val += 1 * servoCenter;
-              wsAuxSend("D" + val, wsInd);
-            }
-            else if (key == "motorSpeed") {
-              if (Math.abs(val) < minDutyCycle) val = 0;
-              wsAuxSend("M" + val, wsInd);
-            }
-          }
-        }
-        isImmed = false;
-        return checkedRC;
-      }
+				if (key === "steerDirection" || key === "motorSpeed") {
+					if (readyToSend()) doSend = true;
+					checkedRC = true;
 
-      function RCbuttons(key, value) {
-        // RC buttons processing
-        const rect = $('#'+key).previousElementSibling;
-        if (rect.classList.contains('RCon')) {
-          rect.classList.remove('RCon');
-          rect.classList.add('RCoff');
-        } else {
-          rect.classList.remove('RCoff');
-          rect.classList.add('RCon');
-        }
-        const val = rect.classList.contains('RCon') ? 1 : 0;
-        return val;
-      }
+					if (typeof autoControl !== 'undefined' && autoControl && typeof isImmed !== 'undefined' && !isImmed) {
+						val = 0;
+						const e = $('#' + key);
+						if (e) {
+							const rangeVal = e.parentElement?.querySelector('.rangeVal');
+							if (rangeVal) rangeVal.textContent = '0';
+							if (typeof rangeSlider === 'function') rangeSlider(e, false);
+						}
+						doSend = true;
+					}
 
-      function updateMaxSteerAngle(val) {
-        if (maxSteerAngle != val) {
-          maxSteerAngle = val;
-          $('#steerDirection').min = 0 - maxSteerAngle;
-          $('#steerDirection').max = maxSteerAngle;
-        }
-      }
+					if (doSend && typeof wsAuxSend === 'function') {
+						if (key === "steerDirection") {
+							val += Number(servoCenter) || 0;
+							wsAuxSend("D" + val, wsInd);
+						} else if (key === "motorSpeed") {
+							if (Math.abs(val) < (Number(minDutyCycle) || 0)) val = 0;
+							wsAuxSend("M" + val, wsInd);
+						}
+					}
+				}
 
-      function updateMaxDutyCycle(val, force = false) {
-        if (maxDutyCycle != val || force) {
-          maxDutyCycle = val;
-          $('#motorSpeed').max = maxDutyCycle;
-          $('#motorSpeed').min = allowReverse ? 0 - maxDutyCycle : 0;
-        }
-      }
+				if (typeof isImmed !== 'undefined') isImmed = false;
+				return checkedRC;
+			}
+
+
+			function RCbuttons(key, value) {
+				const rect = $('#' + key)?.previousElementSibling;
+				if (!rect) return 0;
+
+				const isOn = rect.classList.toggle('RCon');
+				rect.classList.toggle('RCoff', !isOn);
+
+				return isOn ? 1 : 0;
+			}
+
+
+			function updateMaxSteerAngle(val) {
+				const angle = Number(val);
+				if (!Number.isNaN(angle) && maxSteerAngle !== angle) {
+					maxSteerAngle = angle;
+					const steerEl = $('#steerDirection');
+					if (steerEl) {
+						steerEl.min = -maxSteerAngle;
+						steerEl.max = maxSteerAngle;
+					}
+				}
+			}
+
+
+			function updateMaxDutyCycle(val, force = false) {
+				const duty = Number(val);
+				if (!Number.isNaN(duty) && (maxDutyCycle !== duty || force)) {
+					maxDutyCycle = duty;
+					const motorEl = $('#motorSpeed');
+					if (motorEl) {
+						motorEl.max = maxDutyCycle;
+						const canReverse = typeof allowReverse !== 'undefined' && allowReverse;
+						motorEl.min = canReverse ? -maxDutyCycle : 0;
+					}
+				}
+			}
+
 
 			/**
 			 * Sends a message to the auxiliary WebSocket and triggers RC shutdown if it fails.
@@ -2469,130 +2581,152 @@
 
       /*********************** General ************************/
 
-      function wsAux(AuxIP) {
-        // setup websocket used for auxiliary board if required
-        if (AuxIP.length > 0) {
-          wsInd = 1;
-          if (typeof wsSkt !== 'undefined' && wsSkt[wsInd] == null) {
-            wsServers[wsInd] = (isSecure ? "wss" : "ws") + "://" + AuxIP + ":" + webPort + "/ws";
-            initWebSocket(wsInd);
-          }
-        }
-      }
+			function wsAux(AuxIP) {
+				if (typeof AuxIP === 'string' && AuxIP.trim().length > 0) {
+					wsInd = 1;
+					if (Array.isArray(wsSkt) && wsSkt[wsInd] == null) {
+						const protocol = window.location.protocol === "https:" ? "wss" : "ws";
+						const port = typeof webPort !== 'undefined' ? webPort : (window.location.port || (protocol === "wss" ? 443 : 80));
+						if (Array.isArray(wsServers)) {
+							wsServers[wsInd] = `${protocol}://${AuxIP.trim()}:${port}/ws`;
+							if (typeof initWebSocket === 'function') initWebSocket(wsInd);
+						}
+					}
+				}
+			}
+
 
       function configStatus(refresh) {}
 
-      function closedTab(isClosed) {
-        // actions when page refreshed, closed or not in focus
-        const micRemBtn = $('#micRem');
-        const spkrRemBtn = $('#spkrRem');
-        deactivateButton(micRemBtn);
-        deactivateButton(spkrRemBtn);
-        if (isClosed) {
-          if (typeof pageVisible !== 'undefined') pageVisible = false;
-          if (!micRemBtn.classList.contains('disabled')) sendControl("micRem", '0');
-          if (!spkrRemBtn.classList.contains('disabled')) sendControl("spkrRem", '0');
-          stopAll("closedTab");
-        }
-      }
+			function closedTab(isClosed) {
+				const micRemBtn = $('#micRem');
+				const spkrRemBtn = $('#spkrRem');
+				if (micRemBtn) deactivateButton(micRemBtn);
+				if (spkrRemBtn) deactivateButton(spkrRemBtn);
 
-      function processBuffer(bufferData) {
-        // app specific processing of buffer received from web socket
-        outputSpkr(bufferData); // ArrayBuffer containing PCM 16kHz audio data
-      }
-
-      function customSvrMsg(data) {
-        // notify end of playback
-        if (data == "#SP") deactivatePlaybackButton(false);
-        else if (data == "#SR") activateRecordButton();
-        else if (data == "#ER") deactivateRecordButton();
-        else if (data.slice(0, 2) === "#P") document.getElementById("progressBar").value = data.slice(2);
-      }
+				if (isClosed) {
+					if (typeof pageVisible !== 'undefined') pageVisible = false;
+					if (typeof sendControl === 'function') {
+						if (micRemBtn && !micRemBtn.classList.contains('disabled')) sendControl("micRem", '0');
+						if (spkrRemBtn && !spkrRemBtn.classList.contains('disabled')) sendControl("spkrRem", '0');
+					}
+					if (typeof stopAll === 'function') stopAll("closedTab");
+				}
+			}
 
 
-      function customInit() {
-        disableRangeSlider($('#micGain'));
-        disableRangeSlider($('#ampVol'));
-        disableRangeSlider($('#camTilt'));
-        disableRangeSlider($('#camPan'));
-        disableRangeSlider($('#lampLevel'));
-        disable($('#micRem'));
-        disable($('#spkrRem'));
-        closedTab(false);
-      }
+			function processBuffer(bufferData) {
+				// ArrayBuffer containing PCM 16kHz audio data
+				if (bufferData && typeof outputSpkr === 'function') {
+					outputSpkr(bufferData);
+				}
+			}
+
+
+			function customSvrMsg(data) {
+				if (typeof data !== 'string') return;
+
+				if (data === "#SP") {
+					if (typeof deactivatePlaybackButton === 'function') deactivatePlaybackButton(false);
+				} else if (data === "#SR") {
+					if (typeof activateRecordButton === 'function') activateRecordButton();
+				} else if (data === "#ER") {
+					if (typeof deactivateRecordButton === 'function') deactivateRecordButton();
+				} else if (data.startsWith("#P")) {
+					const pb = $('#progressBar');
+					const pt = $('#progressText');
+					if (pb) {
+						// Explicitly parse the string to a float
+						const pct = parseFloat(data.slice(2));
+						
+						// Only update if the result is a valid number
+						if (!isNaN(pct)) {
+							// Clamp the value between 0 and the progress bar's max attribute (100)
+							pb.value = Math.max(0, Math.min(pb.max, pct));
+						}
+					}
+				}
+			}
+
+
+
+			function customInit() {
+				if (typeof disableRangeSlider === 'function') {
+					['#micGain', '#ampVol', '#camTilt', '#camPan', '#lampLevel']
+						.forEach(sel => disableRangeSlider($(sel)));
+				}
+
+				if (typeof disable === 'function') {
+					['#micRem', '#spkrRem']
+						.forEach(sel => disable($(sel)));
+				}
+
+				if (typeof closedTab === 'function') closedTab(false);
+			}
+
 
 			async function fetchTimeZones() {
-				const timezoneSelected = document.getElementById('timezone');
-				const regionDropdown = document.getElementById('regionSel');
-				const timezoneDropdown = document.getElementById('timezoneSel');
+				const regionDropdown = $('#regionSel');
+				const timezoneDropdown = $('#timezoneSel');
+				if (!regionDropdown || !timezoneDropdown) return;
 
 				try {
 					const response = await fetch('https://raw.githubusercontent.com/nayarsystems/posix_tz_db/refs/heads/master/zones.json');
-					if (!response.ok) {
-						throw new Error('Network response was not ok to fetch Timezone data');
-					}
+					if (!response.ok) throw new Error(`HTTP ${response.status}`);
 					const data = await response.json();
 
-					// List of "Etc" time zones to exclude
-					const excludeEtcTimeZones = new Set([
+					const excludeEtc = new Set([
 						"Etc/GMT", "Etc/GMT+0", "Etc/GMT0", "Etc/Greenwich", "Etc/UTC", "Etc/UCT", "Etc/Universal", "Etc/Zulu"
 					]);
 
-					// Group time zones by region and filter out specific "Etc" duplicates
 					const timeZonesByRegion = {};
-
 					for (const [key, value] of Object.entries(data)) {
 						const region = key.split('/')[0];
-						if (region === "Etc" && excludeEtcTimeZones.has(key)) continue; // Skip specific "Etc" duplicates
+						if (region === "Etc" && excludeEtc.has(key)) continue;
 
-						// Rename "Etc" region to "GMT"
 						const regionName = region === "Etc" ? "GMT" : region;
-						if (!timeZonesByRegion[regionName]) {
-							timeZonesByRegion[regionName] = [];
-						}
+						if (!timeZonesByRegion[regionName]) timeZonesByRegion[regionName] = [];
 						timeZonesByRegion[regionName].push({ name: key, posix: value });
 					}
 
-					// Populate the region dropdown and sort "GMT" to the bottom
 					const regions = Object.keys(timeZonesByRegion).sort((a, b) => {
 						if (a === "GMT") return 1;
 						if (b === "GMT") return -1;
 						return a.localeCompare(b);
 					});
 
-					regionDropdown.innerHTML = '<option value="" selected> -- Select --</option>'; // Reset the dropdown
+					const regFrag = document.createDocumentFragment();
 					regions.forEach(region => {
-						const option = document.createElement('option');
-						option.value = region;
-						option.textContent = region;
-						regionDropdown.appendChild(option);
+						const opt = document.createElement('option');
+						opt.value = region;
+						opt.textContent = region;
+						regFrag.appendChild(opt);
 					});
+					regionDropdown.innerHTML = '<option value="" selected> -- Select --</option>';
+					regionDropdown.appendChild(regFrag);
 
-					// Reset the timezone dropdown to "-- Select --"
 					timezoneDropdown.innerHTML = '<option value="" selected> -- Select --</option>';
 
-					// Update the time zone dropdown based on region selection
-					regionDropdown.addEventListener('change', function() {
-						const selectedRegion = this.value;
-						timezoneDropdown.innerHTML = '<option value="" selected>Loading...</option>'; // Reset the dropdown
+					regionDropdown.onchange = function() {
+						timezoneDropdown.innerHTML = '<option value="" selected> -- Select --</option>';
+						const zones = timeZonesByRegion[this.value];
+						if (!zones) return;
 
-						if (timeZonesByRegion[selectedRegion]) {
-							timezoneDropdown.innerHTML = '<option value="" selected> -- Select --</option>'; // Reset the dropdown
-							timeZonesByRegion[selectedRegion].forEach(zone => {
-								const option = document.createElement('option');
-								option.value = zone.posix;
-								option.textContent = zone.name.split('/').slice(1).join('/'); // Remove region from label
-								timezoneDropdown.appendChild(option);
-							});
-						}
-					});
-
-					// Log the timeZonesByRegion for debugging
-					//console.log('Time Zones by Region:', timeZonesByRegion);
+						const tzFrag = document.createDocumentFragment();
+						zones.forEach(zone => {
+							const opt = document.createElement('option');
+							opt.value = zone.posix;
+							opt.textContent = zone.name.split('/').slice(1).join('/');
+							tzFrag.appendChild(opt);
+						});
+						timezoneDropdown.appendChild(tzFrag);
+					};
 				} catch (error) {
-					console.error('Failed to fetch time zones:', error);
+					console.warn('Timezones unavailable (offline?):', error.message);
+					regionDropdown.innerHTML = '<option value="" selected> -- Offline --</option>';
 				}
 			}
+
 
 /***************************************************************************/
 

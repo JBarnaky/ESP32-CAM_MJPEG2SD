@@ -283,18 +283,24 @@
 
         /*********** page layout functions ***********/
 
-        function openTab(e) {
-          // control tab viewing
-          if (!e.name) return;
-          $$('.tabcontent').forEach(el => { el.style.display = "none"; });
-          $('#' + e.name).style.display = "inherit";  
-          $$('.tablinks').forEach(el => {el.classList.remove("active");});
-          e.classList.add("active");
-          try {
-            if (e.name == 'mainPage') show($('#main'));
-            else hide($('#main'));
-          } catch {}
-        }
+				function openTab(e) {
+					// control tab viewing
+					// Fallback to e.id if e.name is not present (handles both old and new HTML structures)
+					const targetId = e.name || e.id;
+					if (!targetId) return;
+					
+					$$('.tabcontent').forEach(el => { el.style.display = "none"; });
+					$('#' + targetId).style.display = "inherit";  
+					$$('.tablinks').forEach(el => {el.classList.remove("active");});
+					e.classList.add("active");
+					
+					try {
+						if (targetId === 'mainPage') show($('#main'));
+						else hide($('#main'));
+					} catch (err) {
+						// Ignore errors if $('#main') doesn't exist in the current layout
+					}
+				}
 
         function accordian(accId) {
           // accordian buttons to show / hide elements
@@ -305,25 +311,29 @@
 
         function rangeSlider(el, isPos = true, statusVal = null) {
           // update range slider marker position and value 
-          const rangeVal = el.parentElement.children.rangeVal;
+          // FIX: Use querySelector for robust class-based selection
+          const rangeVal = el.parentElement.querySelector('.rangeVal');
+          if (!rangeVal) return; // Safety check
+          
           if (statusVal != null) rangeVal.textContent = statusVal;
           const currVal = isPos ? parseFloat(el.value) : parseFloat(rangeVal.innerHTML);
           const minval = parseFloat(el.min);
           const maxval = parseFloat(el.max);
           const decPlaces = (el.step > 0 && el.step < 1) || el.step == 'any' ? 1 : 0;
+          
           if (el.classList.contains('logslider')) {
             // range value is logarithmic
             const minlog = Math.log(minval);
-            const maxlog = Math.log(maxval) ;
+            const maxlog = Math.log(maxval);
             const scale = (maxlog - minlog) / (maxval - minval);
             // if isPos then get value from slider positional change by user, else set slider position from initial value.
-            if (isPos) rangeVal.innerHTML = Math.exp((currVal - minval) * scale + minlog).toFixed(decPlaces);
+            if (isPos) rangeVal.textContent = Math.exp((currVal - minval) * scale + minlog).toFixed(decPlaces);
             else el.value = minval + ((currVal == 0 ? 0 : Math.log(currVal)) - minlog) / scale; 
           } else {
             el.value = parseFloat(currVal).toFixed(decPlaces);
-            rangeVal.innerHTML = el.value;
+            rangeVal.textContent = el.value;
           }
-          el.setAttribute('value', rangeVal.innerHTML);
+          el.setAttribute('value', rangeVal.textContent);
 
           // position of range marker relative to slider thumb
           const rangeThumbSize = el.classList.contains('bigThumb') ? bigThumbSize : smallThumbSize;
@@ -333,11 +343,13 @@
           // calculate absolute marker position for orientation of slider
           if (el.classList.contains('vertical')) {
             rangeVal.style.top = el.offsetTop + markerRange/2 - position + 'px';
-            rangeVal.style.left = el.offsetLeft + markerRange/2 - (rangeVal.offsetWidth - rangeThumbSize)/2 + 'px'; // 
+            rangeVal.style.left = el.offsetLeft + markerRange/2 - (rangeVal.offsetWidth - rangeThumbSize)/2 + 'px';
           } else if (el.classList.contains('vertInv')) {
             rangeVal.style.top = el.offsetTop + position - markerRange/2 + 'px';
             rangeVal.style.left = el.offsetLeft + markerRange/2 - (rangeVal.offsetWidth - rangeThumbSize)/2 + 'px';
-          } else rangeVal.style.left = el.offsetLeft + position - (rangeVal.offsetWidth - rangeThumbSize)/2 + 'px'; // default horizontal
+          } else {
+            rangeVal.style.left = el.offsetLeft + position - (rangeVal.offsetWidth - rangeThumbSize)/2 + 'px'; // default horizontal
+          }
         }
 
         const rangeObserver = new IntersectionObserver ( function(entries) {
@@ -364,18 +376,26 @@
         }
 
         function addRangeData() {
-          // add labelling for rangle sliders
+          // add labelling for range sliders
           $$('input[type="range"]').forEach(el => {
             if (el.classList.contains('vertical')) el.style.transform = 'rotate(270deg)'; 
             else if (el.classList.contains('vertInv')) el.style.transform = 'rotate(90deg)';
+            
             if (!el.classList.contains('ignore')) {
-              if (!isDefined(el.parentElement.children.rangeMin)) el.insertAdjacentHTML("beforebegin", '<div name="rangeMin"/>'+el.min+'</div>'); 
-              el.insertAdjacentHTML("afterend", '<div name="rangeVal">'+el.value+'</div>');
-              if (!isDefined(el.parentElement.children.rangeMax)) el.insertAdjacentHTML("afterend", '<div name="rangeMax"/>'+el.max+'</div>');
+              const parent = el.parentElement;
+              
+              // FIX: Use 'class' instead of 'name', and fix malformed self-closing <div> tags
+              if (!parent.querySelector('.rangeMin')) {
+                el.insertAdjacentHTML("beforebegin", '<div class="rangeMin">' + el.min + '</div>');
+              }
+              el.insertAdjacentHTML("afterend", '<div class="rangeVal">' + el.value + '</div>');
+              if (!parent.querySelector('.rangeMax')) {
+                el.insertAdjacentHTML("afterend", '<div class="rangeMax">' + el.max + '</div>');
+              }
             }
             rangeSlider(el, false);
           });
-        } 
+        }
 
         /*********** data processing functions ***********/
 
@@ -539,17 +559,23 @@
           el.disabled = false;
         }
 
-        function disableRangeSlider(el) {;
-          const rangeVal = el.parentElement.children.rangeVal;
-          const itemInactiveColor =  getComputedStyle(rangeVal).getPropertyValue('--itemInactive');
-          rangeVal.style.background = itemInactiveColor;
+        function disableRangeSlider(el) {
+          const rangeVal = el.parentElement.querySelector('.rangeVal');
+          if (rangeVal) {
+            // FIX: Get CSS variable from :root (document.documentElement) for reliability
+            const itemInactiveColor = getComputedStyle(document.documentElement).getPropertyValue('--itemInactive').trim();
+            rangeVal.style.background = itemInactiveColor;
+          }
           el.classList.add('disabled');
         }
 
-        function enableRangeSlider(el) {;
-          const rangeVal = el.parentElement.children.rangeVal;
-          const itemInactiveColor =  getComputedStyle(rangeVal).getPropertyValue('--buttonReady');
-          rangeVal.style.background = itemInactiveColor;
+        function enableRangeSlider(el) {
+          const rangeVal = el.parentElement.querySelector('.rangeVal');
+          if (rangeVal) {
+            // FIX: Get CSS variable from :root (document.documentElement) for reliability
+            const buttonReadyColor = getComputedStyle(document.documentElement).getPropertyValue('--buttonReady').trim();
+            rangeVal.style.background = buttonReadyColor;
+          }
           el.classList.remove('disabled');
         }
 
@@ -612,7 +638,7 @@
 
         function clearLog() {
           if (window.confirm('This will delete all log entries. Are you sure ?')) { 
-            $('#appLog').innerHTML = "";
+            $('#appLog').textContent = "";
             sendControl("resetLog", "1");
           }
         }
@@ -633,7 +659,7 @@
               const logData = await response.text();
               if (gen !== logGeneration) return;
               const lines = logData.split("\n").filter(line => line.length);
-              log.innerHTML = "";
+              log.textContent = "";
               lines.slice(-MAX_LOG_LINES).forEach(line => appendLogLine(log, line));
               log.scrollTop = log.scrollHeight;
             } else showAlert("getLog - " + response.status + ": " + response.statusText);
@@ -696,7 +722,10 @@
               else if (e.type === 'checkbox') processStatus(ID, e.id, e.checked ? 1 : 0);
               else if (et === 'button' || et === 'file') processStatus(ID, e.id, 1);
               else if (et === 'radio') { if (e.checked) processStatus(ID, e.name, value); } 
-              else if (et === 'range') processStatus(ID, e.id, e.parentElement.children.rangeVal.innerHTML); 
+							else if (et === 'range') {
+								const rv = e.parentElement.querySelector('.rangeVal');
+								if (rv) processStatus(ID, e.id, rv.textContent);
+							}
               else if (e.hasAttribute('id')) processStatus(ID, e.id, value);
             }
             else if (e.tagName == 'SELECT') processStatus(ID, e.id, value);
@@ -708,10 +737,11 @@
             if (e.type === 'range') {
               rangeSlider(e);
               // for element with class='immed' send data for processing immediately
-              if (e.classList.contains('immed')) {
-                isImmed = true;
-                processStatus(ID, e.id, e.parentElement.children.rangeVal.innerHTML);
-              }
+						if (e.classList.contains('immed')) {
+							isImmed = true;
+							const rv = e.parentElement.querySelector('.rangeVal');
+							if (rv) processStatus(ID, e.id, rv.textContent);
+						}
             }
           });
 
@@ -761,7 +791,18 @@
               if (!doLoadStatus) configStatus(true);
             }
           });
+					// ==========================================
+					// NEW: Device Hub button event listeners 
+					// (Replaces the removed inline onclick attributes)
+					// ==========================================
+					const addIpBtn = $('#addIpButton');
+					if (addIpBtn) addIpBtn.addEventListener('click', addIP);
 
+					const clearStorageBtn = $('#clearStorageButton');
+					if (clearStorageBtn) clearStorageBtn.addEventListener('click', clearLocalStorage);
+
+					const refreshAllBtn = $('#refreshAllButton');
+					if (refreshAllBtn) refreshAllBtn.addEventListener('click', () => refreshAllContainers(true));
         }
 
         function sendWsCmd() {
@@ -970,47 +1011,56 @@
           const v = escapeHtml(val);
           let html = '';
           let valCntr = 0;
+          
           switch (type.charAt(0)) {
             case 'A': // action button
               return '<svg class="svgCols nochange"><rect class="buttonRect" tabindex="0"/><text id="' + k + '" class="btnText" text-anchor="start" dominant-baseline="middle">' + v + '</text></svg>';
-            case 'B': // B:lab1:lab2:etc
-              // radio button group
+            
+            case 'B': // B:lab1:lab2:etc (radio button group)
               type.substring(2).split(":").forEach(opt => {
                 html += escapeHtml(opt) + '<input type="radio" class="configItem" name="' + k + '" value="' + valCntr +
                   (val == valCntr ? '" checked>' : '">');
                 valCntr++;
               });
               return html;
-            case 'C':
-              // format checkbox as slider
+            
+            case 'C': // format checkbox as slider
               return '<div class="switch"><input type="checkbox" class="configItem" id="' + k + '" value="' + v + '"' + (val == 1 ? ' checked' : '') + '>'
                 + '<label class="slider" for="' + k + '"></label></div>';
+            
             case 'D': // display only
               return '<input type="text" class="configItem readonly-field" id="' + k + '" value="' + v + '" readonly>';
+            
             case 'L': // binary string input
-              return `<input type="text" oninput="this.value = this.value.replace(/[^01]/g, '')" placeholder="0101..." class="configItem" id="` + k + `" value="` + v + `" >`;
+              return '<input type="text" oninput="this.value = this.value.replace(/[^01]/g, \'\')" placeholder="0101..." class="configItem" id="' + k + '" value="' + v + '">';
+            
             case 'N': // number input
-              return '<input type="number" class="configItem" id="' + k + '" value="' + v + '" >';
-            case 'R': { // R:min:max:step
-              // format number as range slider 
+              return '<input type="number" class="configItem" id="' + k + '" value="' + v + '">';
+            
+            case 'R': { // R:min:max:step (format number as range slider)
+              // FIX: Changed 'name="rangeVal"' to 'class="rangeVal"' to match updated CSS/JS
               const range = type.substring(2).split(":").map(escapeHtml);
               return '<div class="input-group"><input type="range" class="configItem" id="' + k + '" min="' + range[0] + '" max="' + range[1]
-                + '" step="' + range[2] + '" value="' + v + '"><div name="rangeVal">' + v + '</div></div>';
+                + '" step="' + range[2] + '" value="' + v + '"><div class="rangeVal">' + v + '</div></div>';
             }
-            case 'S': 
-              // drop down select
+            
+            case 'S': // drop down select
               html = '<select id="' + k + '" class="selectField">';
               type.substring(2).split(":").forEach(opt => {
                 html += '<option value="' + valCntr + '" ' + (val == valCntr ? 'selected="selected"' : '') + '>' + escapeHtml(opt) + '</option>';
                 valCntr++;
               });
               return html + '</select>';
+            
             case 'T': // text input
               return '<input type="text" class="configItem" id="' + k + '" value="' + v + '" autocomplete="off" autocapitalize="off" spellcheck="false">';
+            
             case 'X': // text input field not updated by app
-              return '<input type="text" class="configItem nochange" id="' + k + '" value="' + v + '" >';
+              return '<input type="text" class="configItem nochange" id="' + k + '" value="' + v + '">';
+            
             default:
-              showAlert("Unhandled config input type " + type);
+              if (typeof showAlert === 'function') showAlert("Unhandled config input type " + type);
+              else console.warn("Unhandled config input type " + type);
               return '';
           }
         }
@@ -1040,7 +1090,7 @@
           const removeButton = document.createElement('span');
           removeButton.classList.add('removeButton');
           removeButton.classList.add('iconSize');
-          removeButton.innerHTML = '×';
+          removeButton.textContent = '×';
           removeButton.onclick = function (event) {
             event.stopPropagation(); // Prevent container click from triggering at the same time
             // Remove the IP from local storage, remove the IP container, and update images
