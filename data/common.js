@@ -424,7 +424,10 @@
             if (el) {
               const nodeName = el.nodeName;
               if (nodeName === 'text') el.textContent = value; // svg button
-              else if (nodeName === 'DIV' && el.classList.contains('displayonly')) el.textContent = value; // display text
+							else if (nodeName === 'DIV' && el.classList.contains('displayonly')) {
+								// Fallback to Unicode non-breaking space (\u00A0) if value is empty to prevent layout collapse
+								el.textContent = value || '\u00A0'; 
+							}
               else if (nodeName === 'INPUT' && !el.classList.contains('nochange')) {
                 // input fields
                 if (el.type === 'checkbox') el.checked = !!Number(value);
