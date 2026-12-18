@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ESP32-CAM_MJPEG2SD</title>
-    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="80">📷</text></svg>'>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='80' font-size='80'%3E📷%3C/text%3E%3C/svg%3E">
 
     <style>
       :root {
@@ -59,6 +59,8 @@
         background: var(--pageBackground);
         color: var(--pageText);
         font-size: var(--bodySize);
+				padding-bottom: calc(var(--buttonSize) + var(--buttonQuart) * 3);
+				box-sizing: border-box;
       }
 
       .hidden {
@@ -560,6 +562,9 @@
         padding-bottom: var(--buttonHalf);
         border-bottom: 1px solid var(--itemBorder);
       }
+			.xclk-input {
+				width: 3rem; /* Adjust this value as needed to visually fit 2 digits */
+			}
 
       section#main {
         display: flex;
@@ -578,18 +583,20 @@
       section#title{
         display: flex;
       }
-      section#footer {
+      footer#footer {
         position: fixed;
         bottom: 0;
-        width: 97%;
+        left: 1.5%; /* Replaces width: 97% for exact, safe centering */
+        right: 1.5%;
         min-width: calc(var(--buttonSize) * 20);
         background: var(--pageBackground); /* FIX 1: Changed from var(--menuBackground) which is transparent */
-        margin-top: 0px;
+        margin-top: 0;
+				gap: var(--buttonQuart); /* Prevents awkward stretching on wrap */
         padding: var(--buttonQuart) var(--buttonHalf);
         display: flex;
         flex-wrap: wrap;
         border-radius: var(--buttonQuart) var(--buttonQuart) 0 0;
-        justify-content: space-between;
+        justify-content: space-evenly;
         font-size: var(--footerSize);
         z-index: 10; /* FIX 2: Changed from -1 to a positive value to keep it in the foreground */
         border-top: 1px solid var(--itemBorder);
@@ -1026,8 +1033,8 @@
                     <label for="lampLevel">Lamp</label>
                     <input title="Control onboard lamp led brightness" type="range" id="lampLevel" min="0" max="4" value="0">
                   </div>
-              </div>
               </nav>
+              </div>
               <nav class="menu panel" id="picture-settings">
                 <input type="checkbox" id="settings-cb" class="menu-action local">
                 <div class="pin-menu" title="Pin / unpin menu">📌</div>
@@ -1037,7 +1044,7 @@
                   <div class="input-group" id="xclk-group">
                     <label for="xclkMhz">Clock MHz</label>
                     <div class="text">
-                      <input id="xclkMhz" title="Set camera clock speed in MHz" type="number" minlength="1" maxlength="2" size="2" value="20">
+                      <input id="xclkMhz" title="Set camera clock speed in MHz" type="number" min="6" max="24" value="20" class="xclk-input">
                     </div>
                   </div>
                   <div class="input-group" id="brightness-group">
@@ -1379,7 +1386,7 @@
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsWd">FS root dir</label>
-                    <input id="fsWd" name="fsWd" type="text" maxlength="64" placeholder="Working directory path">
+                    <input id="fsWd" name="fsWd" type="text" maxlength="64" placeholder="Working dir path">
                   </div>
                   <div class="input-group" id="ftp-group">
                     <label for="fsUse">Upload method:</label>FTP&nbsp;
@@ -1414,11 +1421,11 @@
                   <div class="subheader">Authentication settings</div>
                   <div class="input-group" id="auth-group">
                     <label for="Auth_Name">Web login</label>
-                    <input id="Auth_Name" name="Auth_Name" type="text" maxlength="32" placeholder="Authentication user name">
+                    <input id="Auth_Name" name="Auth_Name" type="text" maxlength="32" placeholder="Auth user name">
                   </div>
                   <div class="input-group" id="auth-group">
                     <label for="Auth_Pass">Web password</label>
-                    <input id="Auth_Pass" name="Auth_Pass" type="password" maxlength="32" placeholder="Authentication password">
+                    <input id="Auth_Pass" name="Auth_Pass" type="password" maxlength="32" placeholder="Auth password">
                   </div>
                   <div class="input-group" id="auth-group">
                     <label for="useHttps">Use HTTPS</label>
@@ -1440,7 +1447,7 @@
               <div id="foot-spacer"></div>
             </div>
           </div>
-          <section id="footer">
+          <footer id="footer">
             <div class="info-group center">
               <span class="info-label">Version</span>
               <div id="fw_version" class="info displayonly">&nbsp;</div>
@@ -1489,7 +1496,7 @@
               <span class="info-label">Total&nbsp;SD</span>
               <div id="total_bytes" class="info displayonly">&nbsp;</div>
             </div>
-          </section>
+          </footer>
         </div>
         <figure>
           <div id="stream-container" class="image-container hidden">
@@ -1524,7 +1531,7 @@
                 <div name="rangeVal" class="rvThumb">0</div>
               </div>
             </div>
-            <img id="stream" src="" crossorigin="anonymous">
+            <img id="stream" src="" crossorigin="anonymous" alt="Live Camera Stream">
           </div>
         </figure>
       </div>

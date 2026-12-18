@@ -264,13 +264,15 @@
             });
             
             // unhandled events
-            eventSource.onerror = (err) => {
-              // 0 = CONNECTING (browser is auto-retrying), 1 = OPEN, 2 = CLOSED (fatal, won't retry)
-              if (eventSource && eventSource.readyState === EventSource.CLOSED) {
-                console.warn("SSE connection closed, reconnecting...");
-                setTimeout(() => { if (!document.hidden) startEventSource(); }, 5000); // reopened on visible
-              }
-            }
+						eventSource.onerror = (err) => {
+							console.warn("SSE connection error, relying on native reconnect or manual restart...");
+							// Optional: Only manually restart if it definitively closed
+							if (eventSource.readyState === EventSource.CLOSED) {
+								eventSource.close();
+								eventSource = null;
+								if (pageVisible) setTimeout(startEventSource, 5000);
+							}
+						};
           }
         }
 
@@ -375,27 +377,29 @@
           });
         }
 
-        function addRangeData() {
-          // add labelling for range sliders
-          $$('input[type="range"]').forEach(el => {
-            if (el.classList.contains('vertical')) el.style.transform = 'rotate(270deg)'; 
-            else if (el.classList.contains('vertInv')) el.style.transform = 'rotate(90deg)';
-            
-            if (!el.classList.contains('ignore')) {
-              const parent = el.parentElement;
-              
-              // FIX: Use 'class' instead of 'name', and fix malformed self-closing <div> tags
-              if (!parent.querySelector('.rangeMin')) {
-                el.insertAdjacentHTML("beforebegin", '<div class="rangeMin">' + el.min + '</div>');
-              }
-              el.insertAdjacentHTML("afterend", '<div class="rangeVal">' + el.value + '</div>');
-              if (!parent.querySelector('.rangeMax')) {
-                el.insertAdjacentHTML("afterend", '<div class="rangeMax">' + el.max + '</div>');
-              }
-            }
-            rangeSlider(el, false);
-          });
-        }
+				function addRangeData() {
+					// add labelling for range sliders
+					$$('input[type="range"]').forEach(el => {
+						if (el.classList.contains('vertical')) el.style.transform = 'rotate(270deg)'; 
+						else if (el.classList.contains('vertInv')) el.style.transform = 'rotate(90deg)';
+						
+						if (!el.classList.contains('ignore')) {
+							const parent = el.parentElement;
+							
+							// Only create if they don't already exist
+							if (!parent.querySelector('.rangeMin')) {
+								el.insertAdjacentHTML("beforebegin", '<div class="rangeMin">' + el.min + '</div>');
+							}
+							if (!parent.querySelector('.rangeVal')) {  // ← ADD THIS CHECK
+								el.insertAdjacentHTML("afterend", '<div class="rangeVal">' + el.value + '</div>');
+							}
+							if (!parent.querySelector('.rangeMax')) {
+								el.insertAdjacentHTML("afterend", '<div class="rangeMax">' + el.max + '</div>');
+							}
+						}
+						rangeSlider(el, false);
+					});
+				}
 
         /*********** data processing functions ***********/
 
@@ -532,10 +536,9 @@
           while (retries--) {
             try {
               response = await fetch(url, options);
-              if (response.ok) {
-                sleep(interval);
-                return response;
-              }
+							if (response.ok) {
+								return response; // Removed unnecessary sleep(interval)
+							}
             } catch {}
             await new Promise((resolve) => setTimeout(resolve, interval));
           }
@@ -755,11 +758,6 @@
               if (keyPress == 13) sendWsCmd();
             }
           });
-
-          // move away from browser tab
-          document.addEventListener('visibilitychange', () => {
-            if (document.hidden) closedTab(false); // app specific
-          });
           
           // recalc range marker positions 
           window.addEventListener('resize', function (event) {
@@ -767,33 +765,31 @@
           });
 
           // Close connections on page visibility change
-          document.addEventListener('visibilitychange', function () {
-            if (document.visibilityState === 'hidden') {
-              // User has switched tabs or minimized the window
-              pageVisible = false;
-              wsServers.forEach((element, index) => {
-                if (wsServers[index] != null && wsSkt[index]) {
-                  sendWsMsg('K', index);
-                  wsSkt[index].close();
-                }
-              });
-              // free the device's single SSE socket while nobody is looking
-              if (eventSource) {
-                eventSource.close();
-                eventSource = null;
-              }
-              closedTab(true); // app specific
-            } else {
-              // page visible, reopen websocket(s)
-              pageVisible = true;
-              wsServers.forEach((element, index) => {
-                if (wsServers[index] && !wsSkt[index]) initWebSocket(index);
-              });
-              // lreopen the live log and refresh once
-              if (doInitSSE && !eventSource) startEventSource();
-              if (!doLoadStatus) configStatus(true);
-            }
-          });
+					document.addEventListener('visibilitychange', () => {
+						if (document.visibilityState === 'hidden') {
+							pageVisible = false;
+							closedTab(false); // App-specific cleanup
+							
+							wsServers.forEach((_, index) => {
+								if (wsServers[index] && wsSkt[index]) {
+									sendWsMsg('K', index);
+									wsSkt[index].close();
+								}
+							});
+							if (eventSource) {
+								eventSource.close();
+								eventSource = null;
+							}
+							closedTab(true); // App-specific hidden state
+						} else {
+							pageVisible = true;
+							wsServers.forEach((_, index) => {
+								if (wsServers[index] && !wsSkt[index]) initWebSocket(index);
+							});
+							if (doInitSSE && !eventSource) startEventSource();
+							if (!doLoadStatus) configStatus(true);
+						}
+					});
 					// ==========================================
 					// NEW: Device Hub button event listeners 
 					// (Replaces the removed inline onclick attributes)
@@ -810,9 +806,9 @@
 
         function sendWsCmd() {
           // send user input text command to websocket server
-          const txt = $('#txtCmd');
-          let line = txt.value;
-          if (line != "" && ws !== undefined) {
+					const txt = $('#txtCmd');
+					let line = txt?.value || "";
+          if (line !== "" && wsSkt[0] && wsSkt[0].readyState === WebSocket.OPEN) {
             sendCmd(line);
             txt.value = "";
             txt.focus();
@@ -827,7 +823,7 @@
         function showLog(reqStr, fromUser = true) {
           const date = new Date();
           // add timestamp to received text if generated by browser
-          let logText = fromUser ? "[" + date.toLocaleTimeString() + " Web] " : "";
+          let logText = fromUser ? `[${date.toLocaleTimeString()} Web] ` : "";
           logText += reqStr;
           // append to log display as its own element, keep the last MAX_LOG_LINES lines
           const log = $('#appLog');
@@ -1085,7 +1081,8 @@
           const hubImg = document.createElement('img');
           hubImg.classList.add('hubImg');
           // Set the source attribute to request image
-          hubImg.src = `http://${ip}`;
+					const protocol = window.location.protocol === 'https:' ? 'https:' : 'http:';
+					hubImg.src = `${protocol}//${ip}`;
           // Set an alt attribute for accessibility
           hubImg.alt = `No Image`;
 
@@ -1125,7 +1122,7 @@
 
           // Add click event listener to each container for fetching the web page for the IP address
           ipContainer.onclick = function () {
-            window.open(`http://${ipStr}`, '_blank');
+            window.open(`${protocol}//${ipStr}`, '_blank');
           };
 
           // Append the container to the main image container
@@ -1152,7 +1149,7 @@
         let newIP = ipInput.value.trim();
         if (newIP !== '' && !ipAddresses.some(item => item.includes(newIP))) {
           // if only ip address supplied then add default URI, otherwise use supplied URL
-          if (newIP.indexOf('/') == -1) newIP += '/control?hub=${Date.now()';
+          if (!newIP.includes('/')) newIP += `/control?hub=${Date.now()}`;
           ipAddresses.push(newIP);
           localStorage.setItem('enteredIPs', JSON.stringify(ipAddresses));
           // Call the function to create image elements with the updated IP addresses
